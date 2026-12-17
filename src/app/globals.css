@@ -31,6 +31,11 @@
   */
   --kit-safe-top: env(safe-area-inset-top, 0px);
   --kit-safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* Phone bottom tabs; zero on desktop via media query below. */
+  --kit-mobile-nav-h: 3.55rem;
+  --kit-mobile-nav-space: calc(
+    var(--kit-mobile-nav-h) + var(--kit-safe-bottom)
+  );
   --kit-chrome-height: 3.75rem;
   --kit-chrome-offset: calc(var(--kit-safe-top) + var(--kit-chrome-height));
   --kit-keyboard-inset: 0px;
@@ -717,6 +722,40 @@ html[data-theme="dark"] .simple-tool-panel {
 
 .atlas-map-frame {
   background: #e8eef4;
+}
+
+/* Phone bottom tab bar for the installed / mobile web app shell. */
+.kit-mobile-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 55;
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--background) 92%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding-top: 0.35rem;
+  padding-bottom: max(0.35rem, env(safe-area-inset-bottom, 0px));
+}
+
+.kit-mobile-nav-tab {
+  min-height: 2.75rem;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --kit-mobile-nav-h: 0px;
+    --kit-mobile-nav-space: 0px;
+  }
+
+  .kit-mobile-nav {
+    display: none;
+  }
+}
+
+html[data-kit-overlay-open="1"] .kit-mobile-nav {
+  display: none;
 }
 
 .atlas-map-frame .leaflet-container {

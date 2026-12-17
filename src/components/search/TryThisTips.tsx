@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useDictionary } from "@/i18n/LanguageProvider";
+import { useDictionary, useLanguage } from "@/i18n/LanguageProvider";
 import { getToolCopy } from "@/i18n/tools";
 import { getExcludedIds } from "@/lib/personal";
+import { getRecentSlugs, isRecentEnabled } from "@/lib/recent";
+import { LIBRARY_CATEGORIES } from "@/tools/libraryCategories";
 import { getToolBySlug, kitTools } from "@/tools/registry";
 import type { ToolDefinition } from "@/tools/types";
 
@@ -356,10 +358,23 @@ export function TryThisTips() {
   );
 }
 
-/** Compact discovery chips under home search on phones (floating tips are desktop-only). */
-export function MobileTryThisRail() {
-  const dictionary = useDictionary();
-  /** Only show when the field is empty and not actively searching. */
+const ANSWER_EXAMPLES_DA = [
+  "moms 100",
+  "20% af 250",
+  "15% tip af 480",
+  "100 USD til DKK",
+  "password 20",
+] as const;
+
+const ANSWER_EXAMPLES_EN = [
+  "vat 100",
+  "20% of 250",
+  "15% tip on 480",
+  "100 USD to DKK",
+  "password 20",
+] as const;
+
+function useHomeSearchIdle() {
   const [idle, setIdle] = useState(false);
 
   useEffect(() => {
@@ -401,22 +416,52 @@ export function MobileTryThisRail() {
     };
   }, []);
 
-  const tools = useMemo(() => {
-    const exclude = getExcludedIds();
-    return TIP_SLUGS.map((slug) => getToolBySlug(slug))
-      .filter((tool): tool is ToolDefinition => Boolean(tool))
-      .filter((tool) => !exclude.includes(tool.id))
-      .slice(0, 10);
+  return idle;
+}
+
+function fillHomeSearch(query: string) {
+  window.dispatchEvent(
+    new CustomEvent("kit:fill-search", { detail: { query } }),
+  );
+}
+
+/** Recently opened tools under home search (phones + small tablets). */
+export function MobileRecentRail() {
+  const dictionary = useDictionary();
+  const idle = useHomeSearchIdle();
+  const [enabled, setEnabled] = useState(true);
+  const [slugs, setSlugs] = useState<string[]>([]);
+
+  useEffect(() => {
+    const refresh = () => {
+      setEnabled(isRecentEnabled());
+      setSlugs(getRecentSlugs());
+    };
+    refresh();
+    window.addEventListener("kit:personal-changed", refresh);
+    window.addEventListener("focus", refresh);
+    return () => {
+      window.removeEventListener("kit:personal-changed", refresh);
+      window.removeEventListener("focus", refresh);
+    };
   }, []);
 
-  if (!idle || tools.length === 0) return null;
+  const tools = useMemo(
+    () =>
+      slugs
+        .map((slug) => getToolBySlug(slug))
+        .filter((tool): tool is ToolDefinition => Boolean(tool))
+        .slice(0, 8),
+    [slugs],
+  );
+
+  if (!idle || !enabled || tools.length === 0) return null;
 
   return (
-    <div className="mt-5 min-[960px]:hidden">
+    <div className="mt-5 sm:hidden">
       <p className="mb-1 text-[11px] font-medium uppercase tracking-[0.08em] text-muted">
-        {dictionary.search.tryThis}
+        {dictionary.search.recent}
       </p>
-      <p className="mb-3 text-sm text-muted">{dictionary.search.tryThisHint}</p>
       <ul className="kit-h-scroll gap-2">
         {tools.map((tool) => {
           const copy = getToolCopy(dictionary, tool.id);
@@ -432,6 +477,105 @@ export function MobileTryThisRail() {
           );
         })}
       </ul>
+    </div>
+  );
+}
+
+/** Category shortcuts under home search on phones. */
+export function MobileBrowseRail() {
+  const dictionary = useDictionary();
+  const idle = useHomeSearchIdle();
+
+  if (!idle) return null;
+
+  return (
+    <div className="mt-5 sm:hidden">
+      <p className="mb-1 text-[11px] font-medium uppercase tracking-[0.08em] text-muted">
+        {dictionary.library.categoryLabel}
+      </p>
+      <ul className="kit-h-scroll gap-2">
+        <li>
+          <Link
+            href="/library"
+            className="kit-touch-target inline-flex shrink-0 items-center rounded-full border border-border bg-surface px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:border-accent hover:bg-accent-soft"
+          >
+            {dictionary.library.categoryAll}
+          </Link>
+        </li>
+        {LIBRARY_CATEGORIES.map((cat) => (
+          <li key={cat.id}>
+            <Link
+              href={`/library?cat=${cat.id}`}
+              className="kit-touch-target inline-flex shrink-0 items-center rounded-full border border-border bg-surface px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:border-accent hover:bg-accent-soft"
+            >
+              {dictionary.library.categories[cat.id]}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Compact discovery chips under home search on phones (floating tips are desktop-only). */
+export function MobileTryThisRail() {
+  const { locale, dictionary } = useLanguage();
+  const idle = useHomeSearchIdle();
+
+  const tools = useMemo(() => {
+    const exclude = getExcludedIds();
+    return TIP_SLUGS.map((slug) => getToolBySlug(slug))
+      .filter((tool): tool is ToolDefinition => Boolean(tool))
+      .filter((tool) => !exclude.includes(tool.id))
+      .slice(0, 8);
+  }, []);
+
+  const answers = locale === "da" ? ANSWER_EXAMPLES_DA : ANSWER_EXAMPLES_EN;
+
+  if (!idle || tools.length === 0) return null;
+
+  return (
+    <div className="mt-5 space-y-5 min-[960px]:hidden">
+      <div>
+        <p className="mb-1 text-[11px] font-medium uppercase tracking-[0.08em] text-muted">
+          {dictionary.search.tryAnswer}
+        </p>
+        <p className="mb-3 text-sm text-muted">{dictionary.search.tryAnswerHint}</p>
+        <ul className="kit-h-scroll gap-2">
+          {answers.map((example) => (
+            <li key={example}>
+              <button
+                type="button"
+                onClick={() => fillHomeSearch(example)}
+                className="kit-touch-target inline-flex shrink-0 items-center rounded-full border border-accent/35 bg-accent-soft px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:border-accent"
+              >
+                {example}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <p className="mb-1 text-[11px] font-medium uppercase tracking-[0.08em] text-muted">
+          {dictionary.search.tryThis}
+        </p>
+        <p className="mb-3 text-sm text-muted">{dictionary.search.tryThisHint}</p>
+        <ul className="kit-h-scroll gap-2">
+          {tools.map((tool) => {
+            const copy = getToolCopy(dictionary, tool.id);
+            return (
+              <li key={tool.id}>
+                <Link
+                  href={`/t/${tool.slug}`}
+                  className="kit-touch-target inline-flex shrink-0 items-center rounded-full border border-border bg-surface px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:border-accent hover:bg-accent-soft"
+                >
+                  {copy.name}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </div>
   );
 }

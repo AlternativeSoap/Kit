@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { fieldClass } from "@/components/tools/ui";
 import { useDictionary, useLanguage } from "@/i18n/LanguageProvider";
@@ -11,6 +12,7 @@ import { listLibraryCatalog, sortLibraryEntries } from "@/lib/search";
 import { normalize } from "@/lib/search/normalize";
 import {
   LIBRARY_CATEGORIES,
+  isLibraryCategoryId,
   toolIdsForCategory,
   type LibraryCategoryId,
 } from "@/tools/libraryCategories";
@@ -132,14 +134,29 @@ function FilterChips<T extends string>({
 export function LibraryCatalog() {
   const { dictionary } = useLanguage();
   const t = dictionary.library;
+  const searchParams = useSearchParams();
+  const initialCat = searchParams.get("cat");
   const [filter, setFilter] = useState("");
   const [scope, setScope] = useState<LibraryScope>("tools");
-  const [category, setCategory] = useState<CategoryFilter>("all");
+  const [category, setCategory] = useState<CategoryFilter>(() =>
+    initialCat && isLibraryCategoryId(initialCat) ? initialCat : "all",
+  );
   const [usageCounts, setUsageCounts] = useState<Record<string, number>>({});
   const [randomSalt] = useState(() => {
     const day = Math.floor(Date.now() / 86_400_000);
     return day * 9973 + 17;
   });
+
+  useEffect(() => {
+    const cat = searchParams.get("cat");
+    if (cat && isLibraryCategoryId(cat)) {
+      setCategory(cat);
+      setScope("tools");
+      return;
+    }
+    if (!cat) return;
+    setCategory("all");
+  }, [searchParams]);
 
   useEffect(() => {
     document.title = `${t.title} · ${dictionary.brand}`;
@@ -194,7 +211,7 @@ export function LibraryCatalog() {
   }, [catalog, category, categoryIds, dictionary, query, sortOptions]);
 
   const categoryCounts = useMemo(() => {
-    const counts: Record<LibraryCategoryId, number> = { spil: 0 };
+    const counts = {} as Record<LibraryCategoryId, number>;
     for (const cat of LIBRARY_CATEGORIES) {
       const ids = new Set(cat.toolIds);
       counts[cat.id] = catalog.builtins.filter(

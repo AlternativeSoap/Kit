@@ -77,7 +77,7 @@ export function InstallPrompt() {
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-[60] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2"
+      className="fixed inset-x-0 bottom-0 z-[60] px-3 pb-[calc(var(--kit-mobile-nav-space)+0.5rem)] pt-2 sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]"
       role="dialog"
       aria-labelledby="kit-install-title"
       aria-describedby="kit-install-body"

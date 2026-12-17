@@ -80,6 +80,12 @@ export type Dictionary = {
   };
   brand: string;
   metaDescription: string;
+  nav: {
+    label: string;
+    search: string;
+    library: string;
+    settings: string;
+  };
   search: {
     label: string;
     placeholder: string;
@@ -87,7 +93,10 @@ export type Dictionary = {
     recent: string;
     removeRecent: string;
     pinned: string;
+    pin: string;
     unpin: string;
+    /** Mobile hint: long-press a result to favorite it. */
+    pinHoldHint: string;
     related: string;
     suggestions: string;
     toolsGroup: string;
@@ -101,6 +110,9 @@ export type Dictionary = {
     tryThis: string;
     /** Short line under home tip chips when search is empty. */
     tryThisHint: string;
+    /** Section label for tap-to-fill answer examples on phones. */
+    tryAnswer: string;
+    tryAnswerHint: string;
   };
   intent: {
     calculateVat: string;
@@ -145,6 +157,8 @@ export type Dictionary = {
     themeLight: string;
     themeDark: string;
     themeSystem: string;
+    languageTitle: string;
+    languageHelp: string;
     homeScreenTitle: string;
     homeScreenHelp: string;
     homeScreenIos: string;
@@ -156,6 +170,13 @@ export type Dictionary = {
     installAskYes: string;
     installAskLater: string;
     installAskGotIt: string;
+    recentTitle: string;
+    recentHelp: string;
+    recentEnable: string;
+    recentEnableHelp: string;
+    recentClear: string;
+    recentCleared: string;
+    emptyRecent: string;
     pinsTitle: string;
     pinsHelp: string;
     pinTool: string;
@@ -259,6 +280,9 @@ export type Dictionary = {
     categoryAll: string;
     categories: {
       spil: string;
+      hverdag: string;
+      beregn: string;
+      sundhed: string;
     };
     open: string;
     openHint: string;

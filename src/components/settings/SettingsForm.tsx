@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { PinStarButton } from "@/components/search/PinStarButton";
 import { HomeScreenSection } from "@/components/settings/HomeScreenSection";
 import { fieldClass } from "@/components/tools/ui";
 import { useDictionary } from "@/i18n/LanguageProvider";
@@ -20,12 +22,19 @@ import {
   type Shortcut,
 } from "@/lib/personal";
 import {
+  clearRecentSlugs,
+  getStoredRecentSlugs,
+  isRecentEnabled,
+  removeRecentSlug,
+  setRecentEnabled,
+} from "@/lib/recent";
+import {
   THEME_EVENT,
   getStoredTheme,
   setThemePreference,
   type ThemePreference,
 } from "@/lib/theme";
-import { kitTools, tools } from "@/tools/registry";
+import { getToolBySlug, kitTools, tools } from "@/tools/registry";
 
 export function SettingsForm() {
   const dictionary = useDictionary();
@@ -33,6 +42,9 @@ export function SettingsForm() {
   const [shortcuts, setShortcuts] = useState<Shortcut[]>([]);
   const [pins, setPins] = useState<string[]>([]);
   const [excluded, setExcluded] = useState<string[]>([]);
+  const [recentSlugs, setRecentSlugs] = useState<string[]>([]);
+  const [recentOn, setRecentOn] = useState(true);
+  const [recentCleared, setRecentCleared] = useState(false);
   const [alias, setAlias] = useState("");
   const [toolId, setToolId] = useState("moms");
   const [error, setError] = useState("");
@@ -43,6 +55,8 @@ export function SettingsForm() {
     setShortcuts(getShortcuts());
     setPins(getPinnedSlugs());
     setExcluded(getExcludedIds());
+    setRecentSlugs(getStoredRecentSlugs());
+    setRecentOn(isRecentEnabled());
   };
 
   useEffect(() => {
@@ -101,7 +115,16 @@ export function SettingsForm() {
     refresh();
     setError("");
     setCleared(true);
+    setRecentCleared(false);
   };
+
+  const recentTools = useMemo(
+    () =>
+      recentSlugs
+        .map((slug) => getToolBySlug(slug))
+        .filter((tool): tool is NonNullable<typeof tool> => Boolean(tool)),
+    [recentSlugs],
+  );
 
   return (
     <div className="mx-auto w-full max-w-2xl">
@@ -141,7 +164,7 @@ export function SettingsForm() {
                   setTheme(option.id);
                   setCleared(false);
                 }}
-                className={`kit-touch-target rounded-[10px] border px-3 py-2.5 text-sm font-medium sm:min-h-0 sm:py-2 ${
+                className={`kit-touch-target rounded-[10px] border px-3 py-3 text-sm font-medium sm:min-h-0 sm:py-2 ${
                   active
                     ? "border-accent bg-accent text-on-accent"
                     : "border-border bg-surface text-muted hover:text-foreground"
@@ -154,7 +177,86 @@ export function SettingsForm() {
         </div>
       </section>
 
+      <section className="mt-10 space-y-3 border-t border-border pt-8">
+        <h2 className="text-sm font-medium">{t.languageTitle}</h2>
+        <p className="text-xs text-muted sm:text-sm">{t.languageHelp}</p>
+        <LanguageSwitcher />
+      </section>
+
       <HomeScreenSection />
+
+      <section className="mt-10 space-y-3 border-t border-border pt-8">
+        <h2 className="text-sm font-medium">{t.recentTitle}</h2>
+        <p className="text-xs text-muted sm:text-sm">{t.recentHelp}</p>
+        <label className="flex items-start gap-3 rounded-[12px] border border-border bg-surface px-3 py-3">
+          <input
+            type="checkbox"
+            className="mt-1 h-4 w-4 shrink-0 accent-[var(--accent)]"
+            checked={recentOn}
+            onChange={(event) => {
+              const next = event.target.checked;
+              setRecentEnabled(next);
+              setRecentOn(next);
+              setRecentCleared(false);
+              setCleared(false);
+              if (!next) setRecentSlugs(getStoredRecentSlugs());
+              else refresh();
+            }}
+          />
+          <span className="min-w-0">
+            <span className="block text-sm font-medium text-foreground">
+              {t.recentEnable}
+            </span>
+            <span className="mt-0.5 block text-xs text-muted sm:text-sm">
+              {t.recentEnableHelp}
+            </span>
+          </span>
+        </label>
+        {recentTools.length === 0 ? (
+          <p className="text-sm text-muted">{t.emptyRecent}</p>
+        ) : (
+          <ul className="space-y-3">
+            {recentTools.map((tool) => {
+              const copy = getToolCopy(dictionary, tool.id);
+              return (
+                <li
+                  key={tool.id}
+                  className="flex flex-col gap-2 rounded-[10px] border border-border/80 px-3 py-2.5 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:border-0 sm:px-0 sm:py-0"
+                >
+                  <span className="min-w-0 break-words">{copy.name}</span>
+                  <button
+                    type="button"
+                    className="kit-touch-target inline-flex items-center justify-center self-start rounded-[8px] px-2.5 py-1.5 text-muted hover:bg-accent-soft hover:text-foreground sm:min-h-0 sm:min-w-0 sm:px-1 sm:py-0"
+                    onClick={() => {
+                      setRecentSlugs(removeRecentSlug(tool.slug));
+                      setRecentCleared(false);
+                      setCleared(false);
+                    }}
+                  >
+                    {dictionary.search.removeRecent}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <button
+          type="button"
+          onClick={() => {
+            clearRecentSlugs();
+            setRecentSlugs([]);
+            setRecentCleared(true);
+            setCleared(false);
+          }}
+          disabled={recentSlugs.length === 0}
+          className="kit-touch-target inline-flex w-full items-center justify-center rounded-[10px] border border-border px-3 py-2.5 text-sm font-medium hover:bg-accent-soft disabled:opacity-40 sm:w-auto sm:min-h-0 sm:min-w-0"
+        >
+          {t.recentClear}
+        </button>
+        {recentCleared ? (
+          <p className="text-sm text-foreground">{t.recentCleared}</p>
+        ) : null}
+      </section>
 
       <section className="mt-10 space-y-3 border-t border-border pt-8">
         <h2 className="text-sm font-medium">{t.pinsTitle}</h2>
@@ -162,7 +264,7 @@ export function SettingsForm() {
         {pins.length === 0 ? (
           <p className="text-sm text-muted">{t.emptyPins}</p>
         ) : (
-          <ul className="space-y-3">
+          <ul className="overflow-hidden rounded-[12px] border border-border divide-y divide-border">
             {pins.map((slug, index) => {
               const tool = tools.find((item) => item.slug === slug);
               if (!tool) return null;
@@ -170,41 +272,65 @@ export function SettingsForm() {
               return (
                 <li
                   key={slug}
-                  className="flex flex-col gap-2 rounded-[10px] border border-border/80 px-3 py-2.5 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:border-0 sm:px-0 sm:py-0"
+                  className="flex items-center gap-2 bg-surface px-2 py-1.5 sm:px-3 sm:py-2"
                 >
-                  <span className="min-w-0 break-words">{copy.name}</span>
-                  <span className="flex flex-wrap items-center gap-1 sm:gap-2">
+                  <PinStarButton
+                    pinned
+                    alwaysVisible
+                    label={`${dictionary.search.unpin}: ${copy.name}`}
+                    title={dictionary.search.unpin}
+                    onToggle={() => {
+                      setPins(togglePin(slug));
+                      setCleared(false);
+                    }}
+                  />
+                  <span className="min-w-0 flex-1 text-sm font-medium text-foreground">
+                    {copy.name}
+                  </span>
+                  <span className="flex shrink-0 items-center gap-0.5">
                     <button
                       type="button"
-                      className="kit-touch-target inline-flex items-center justify-center rounded-[8px] px-2.5 py-1.5 text-muted hover:bg-accent-soft hover:text-foreground disabled:opacity-40 sm:min-h-0 sm:min-w-0 sm:px-1 sm:py-0"
+                      aria-label={t.movePinUp}
                       disabled={index === 0}
+                      className="kit-touch-target inline-flex h-9 w-9 items-center justify-center rounded-[8px] text-muted hover:bg-accent-soft hover:text-foreground disabled:opacity-30 sm:h-8 sm:w-8"
                       onClick={() => {
                         setPins(movePin(slug, -1));
                         setCleared(false);
                       }}
                     >
-                      {t.movePinUp}
+                      <svg
+                        aria-hidden
+                        viewBox="0 0 12 12"
+                        className="h-3 w-3"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                      >
+                        <path d="M6 9V3M3.5 5.5 6 3l2.5 2.5" />
+                      </svg>
                     </button>
                     <button
                       type="button"
-                      className="kit-touch-target inline-flex items-center justify-center rounded-[8px] px-2.5 py-1.5 text-muted hover:bg-accent-soft hover:text-foreground disabled:opacity-40 sm:min-h-0 sm:min-w-0 sm:px-1 sm:py-0"
+                      aria-label={t.movePinDown}
                       disabled={index === pins.length - 1}
+                      className="kit-touch-target inline-flex h-9 w-9 items-center justify-center rounded-[8px] text-muted hover:bg-accent-soft hover:text-foreground disabled:opacity-30 sm:h-8 sm:w-8"
                       onClick={() => {
                         setPins(movePin(slug, 1));
                         setCleared(false);
                       }}
                     >
-                      {t.movePinDown}
-                    </button>
-                    <button
-                      type="button"
-                      className="kit-touch-target inline-flex items-center justify-center rounded-[8px] px-2.5 py-1.5 text-muted hover:bg-accent-soft hover:text-foreground sm:min-h-0 sm:min-w-0 sm:px-1 sm:py-0"
-                      onClick={() => {
-                        setPins(togglePin(slug));
-                        setCleared(false);
-                      }}
-                    >
-                      {dictionary.search.unpin}
+                      <svg
+                        aria-hidden
+                        viewBox="0 0 12 12"
+                        className="h-3 w-3"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                      >
+                        <path d="M6 3v6M3.5 6.5 6 9l2.5-2.5" />
+                      </svg>
                     </button>
                   </span>
                 </li>
@@ -230,14 +356,16 @@ export function SettingsForm() {
             <option value="" disabled>
               {t.pinTool}
             </option>
-            {pinChoices.map((tool) => {
-              const copy = getToolCopy(dictionary, tool.id);
-              return (
-                <option key={tool.id} value={tool.slug}>
-                  {copy.name}
-                </option>
-              );
-            })}
+            {pinChoices
+              .filter((tool) => !pins.includes(tool.slug))
+              .map((tool) => {
+                const copy = getToolCopy(dictionary, tool.id);
+                return (
+                  <option key={tool.id} value={tool.slug}>
+                    {copy.name}
+                  </option>
+                );
+              })}
           </select>
         </label>
       </section>

@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { KitMark } from "@/components/KitMark";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { MobileAppNav } from "@/components/MobileAppNav";
 import { SearchShell } from "@/components/search/SearchShell";
 import { useChromeOffset } from "@/hooks/useChromeOffset";
 import { useDictionary } from "@/i18n/LanguageProvider";
@@ -73,6 +74,7 @@ export function ToolChrome() {
         </div>
       </header>
       <InstallPrompt />
+      <MobileAppNav />
     </>
   );
 }

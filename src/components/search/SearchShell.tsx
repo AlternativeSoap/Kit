@@ -437,6 +437,21 @@ export function SearchShell({
     [generated, generatedRandom, locale, openLibrary],
   );
 
+  useEffect(() => {
+    const onFill = (event: Event) => {
+      const detail = (event as CustomEvent<{ query?: string }>).detail;
+      const next = detail?.query?.trim();
+      if (!next) return;
+      updateQuery(next);
+      setOpen(true);
+      window.requestAnimationFrame(() => {
+        inputRef.current?.focus();
+      });
+    };
+    window.addEventListener("kit:fill-search", onFill);
+    return () => window.removeEventListener("kit:fill-search", onFill);
+  }, [updateQuery]);
+
   const selectTool = useCallback(
     (tool: ToolDefinition) => {
       window.clearTimeout(blurTimer.current);
@@ -562,6 +577,12 @@ export function SearchShell({
     },
     [],
   );
+
+  const toggleFavorite = useCallback((tool: ToolDefinition) => {
+    if (tool.kind !== "builtin") return;
+    window.clearTimeout(blurTimer.current);
+    setPinnedSlugs(togglePin(tool.slug));
+  }, []);
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     const mod = event.ctrlKey || event.metaKey;
@@ -719,8 +740,8 @@ export function SearchShell({
             window.clearTimeout(blurTimer.current);
             setPinnedSlugs(getPinnedSlugs());
             setShortcutTick((value) => value + 1);
-            // Home autofocus should not force the suggest panel open.
-            if (variant === "home" && !query.trim()) return;
+            // Desktop home keeps the empty field quiet; phones open recent/pins.
+            if (variant === "home" && !query.trim() && !isPhone) return;
             setOpen(true);
           }}
           onBlur={(event) => {
@@ -826,6 +847,8 @@ export function SearchShell({
           onSelect={selectTool}
           onHover={setActiveIndex}
           onRemoveRecent={removeFromGroup}
+          pinnedSlugs={pinnedSlugs}
+          onTogglePin={toggleFavorite}
           answer={answer}
           contentHits={contentHits}
           onSelectContent={selectContent}

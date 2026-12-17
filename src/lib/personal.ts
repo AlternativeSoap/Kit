@@ -264,6 +264,7 @@ export function clearPersonalData(): void {
     "kit:calculator-mode",
     "kit:enheder-category",
     "kit:recent",
+    "kit:recentEnabled",
     "grej:recent",
   ];
   for (const key of keys) {
