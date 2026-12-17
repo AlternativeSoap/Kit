@@ -39,7 +39,7 @@ function ToolList({ tools }: { tools: ToolDefinition[] }) {
           <li key={tool.id}>
             <Link
               href={`/t/${tool.slug}`}
-              className="flex min-h-14 flex-col justify-center gap-0.5 py-3 transition-colors hover:bg-accent-soft/60 focus-visible:bg-accent-soft/60 focus-visible:outline-none sm:min-h-0 sm:py-3.5"
+              className="kit-library-row flex min-h-14 flex-col justify-center gap-0.5 py-3 transition-colors hover:bg-accent-soft/60 focus-visible:bg-accent-soft/60 focus-visible:outline-none sm:min-h-0 sm:py-3.5"
             >
               <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                 <span className="text-[15px] font-medium text-foreground">
@@ -97,7 +97,7 @@ function FilterChips<T extends string>({
   onChange: (id: T) => void;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-1">
+    <div role="group" aria-label={label} className="kit-h-scroll gap-1">
       {options.map((option) => {
         const active = option.id === value;
         return (
@@ -106,7 +106,7 @@ function FilterChips<T extends string>({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(option.id)}
-            className={`kit-touch-target inline-flex items-center gap-2 rounded-[10px] px-3 py-2 text-sm font-medium transition-colors sm:min-h-0 ${
+            className={`kit-touch-target inline-flex shrink-0 items-center gap-2 rounded-[10px] px-3 py-2 text-sm font-medium transition-colors sm:min-h-0 ${
               active
                 ? "bg-accent text-on-accent"
                 : "text-muted hover:bg-accent-soft hover:text-foreground"

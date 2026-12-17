@@ -28,12 +28,12 @@ export function PuzzleShell({
 }) {
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
+        <div className="min-w-0">
           <h2 className="text-base font-semibold text-foreground">{title}</h2>
-          <p className="mt-1 text-sm text-muted">{hint}</p>
+          <p className="mt-1 text-sm leading-relaxed text-muted">{hint}</p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="kit-h-scroll w-full sm:w-auto">
           <button type="button" className={secondaryBtnClass} onClick={onBack}>
             {backLabel}
           </button>

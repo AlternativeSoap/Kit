@@ -1,8 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { DPad } from "@/components/games/DPad";
 import { primaryBtnClass, secondaryBtnClass } from "@/components/tools/ui";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { usePageVisible } from "@/hooks/usePageVisible";
+import { useSwipe } from "@/hooks/useSwipe";
 import { isEditableKeyboardTarget } from "@/lib/keyboard";
 
 const COLS = 16;
@@ -74,6 +77,7 @@ export function SnakeTool() {
   const foodRef = useRef(food);
   const scoreRef = useRef(0);
   const boardRef = useRef<HTMLDivElement | null>(null);
+  const pageVisible = usePageVisible();
 
   phaseRef.current = phase;
   snakeRef.current = snake;
@@ -132,8 +136,18 @@ export function SnakeTool() {
     [start],
   );
 
+  useSwipe(
+    boardRef,
+    useCallback(
+      (dir) => {
+        setDirection(dir);
+      },
+      [setDirection],
+    ),
+  );
+
   useEffect(() => {
-    if (phase !== "running") return;
+    if (phase !== "running" || !pageVisible) return;
 
     const id = window.setInterval(() => {
       const dir = nextDirRef.current;
@@ -178,7 +192,7 @@ export function SnakeTool() {
     }, TICK_MS);
 
     return () => window.clearInterval(id);
-  }, [phase]);
+  }, [phase, pageVisible]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -292,7 +306,7 @@ export function SnakeTool() {
         tabIndex={0}
         role="application"
         aria-label={da ? "Snake-bræt" : "Snake board"}
-        className={`relative aspect-square w-full touch-none select-none overflow-hidden rounded-[12px] border border-border bg-overlay outline-none focus-visible:shadow-[0_0_0_3px_var(--accent-soft)] ${
+        className={`kit-game-board relative mx-auto aspect-square w-full touch-none select-none overflow-hidden rounded-[12px] border border-border bg-overlay outline-none focus-visible:shadow-[0_0_0_3px_var(--accent-soft)] ${
           flash ? "animate-pulse" : ""
         }`}
       >
@@ -327,53 +341,10 @@ export function SnakeTool() {
       </div>
 
       <p className="text-xs text-muted sm:hidden">{status}</p>
-
-      <div className="mx-auto grid w-40 grid-cols-3 gap-2 sm:hidden">
-        <span />
-        <PadButton label={da ? "Op" : "Up"} onPress={() => setDirection("up")} />
-        <span />
-        <PadButton
-          label={da ? "Venstre" : "Left"}
-          onPress={() => setDirection("left")}
-        />
-        <PadButton
-          label={da ? "Ned" : "Down"}
-          onPress={() => setDirection("down")}
-        />
-        <PadButton
-          label={da ? "Højre" : "Right"}
-          onPress={() => setDirection("right")}
-        />
-      </div>
+      <p className="text-xs text-muted sm:hidden">
+        {da ? "Stryg på brættet eller brug knapperne." : "Swipe the board or use the pad."}
+      </p>
+      <DPad className="sm:hidden" onDir={setDirection} />
     </div>
-  );
-}
-
-function PadButton({
-  label,
-  onPress,
-}: {
-  label: string;
-  onPress: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      className={`${secondaryBtnClass} px-0 py-3 text-xs`}
-      aria-label={label}
-      onClick={onPress}
-      onPointerDown={(e) => {
-        e.preventDefault();
-        onPress();
-      }}
-    >
-      {label === "Up" || label === "Op"
-        ? "▲"
-        : label === "Down" || label === "Ned"
-          ? "▼"
-          : label === "Left" || label === "Venstre"
-            ? "◀"
-            : "▶"}
-    </button>
   );
 }

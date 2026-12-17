@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { primaryBtnClass, secondaryBtnClass } from "@/components/tools/ui";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { usePageVisible } from "@/hooks/usePageVisible";
 import { isEditableKeyboardTarget } from "@/lib/keyboard";
 
 const HIGH_SCORE_KEY = "kit-runavoid-high";
@@ -68,6 +69,7 @@ export function RunAvoidTool() {
   const [phase, setPhase] = useState<Phase>("ready");
   const [score, setScore] = useState(0);
   const [highScore, setHighScore] = useState(0);
+  const pageVisible = usePageVisible();
 
   phaseRef.current = phase;
 
@@ -160,6 +162,14 @@ export function RunAvoidTool() {
     });
     draw(finalScore);
   }, [draw, stopLoop]);
+
+  useEffect(() => {
+    if (!pageVisible && phaseRef.current === "running") {
+      phaseRef.current = "paused";
+      setPhase("paused");
+      stopLoop();
+    }
+  }, [pageVisible, stopLoop]);
 
   const tick = useCallback(
     (ts: number) => {
@@ -372,7 +382,7 @@ export function RunAvoidTool() {
           ref={canvasRef}
           width={W}
           height={H}
-          className="block h-auto w-full touch-none bg-background"
+          className="kit-game-stage bg-background"
           onPointerDown={(e) => {
             e.preventDefault();
             jump();

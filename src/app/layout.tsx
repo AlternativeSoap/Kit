@@ -8,6 +8,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  // Keep form UI above the on-screen keyboard on supporting browsers.
+  interactiveWidget: "resizes-content",
 };
 
 const geistSans = Geist({

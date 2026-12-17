@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { DPad } from "@/components/games/DPad";
 import { secondaryBtnClass } from "@/components/tools/ui";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { useSwipe } from "@/hooks/useSwipe";
 import { isEditableKeyboardTarget } from "@/lib/keyboard";
 import { GameShell, cellBtn, type GameBack } from "./shared";
 
@@ -88,7 +90,7 @@ export function WhackGame({ onBack }: GameBack) {
             key={i}
             type="button"
             onClick={() => hit(i)}
-            className={cellBtn(active === i, "aspect-square text-lg")}
+            className={cellBtn(active === i, "aspect-square min-h-16 text-lg")}
           >
             {active === i ? "●" : ""}
           </button>
@@ -153,6 +155,7 @@ export function SokobanGame({ onBack }: GameBack) {
   const [grid, setGrid] = useState(initial.grid);
   const [px, setPx] = useState(initial.px);
   const [py, setPy] = useState(initial.py);
+  const boardRef = useRef<HTMLDivElement | null>(null);
 
   const won = grid.every((row) =>
     row.every((c) => c !== "$"),
@@ -199,6 +202,23 @@ export function SokobanGame({ onBack }: GameBack) {
     setPx(nx);
     setPy(ny);
   }
+
+  const moveRef = useRef(move);
+  moveRef.current = move;
+
+  useSwipe(
+    boardRef,
+    useCallback((dir) => {
+      const map = {
+        up: [0, -1],
+        down: [0, 1],
+        left: [-1, 0],
+        right: [1, 0],
+      } as const;
+      const [dx, dy] = map[dir];
+      moveRef.current(dx, dy);
+    }, []),
+  );
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -263,7 +283,10 @@ export function SokobanGame({ onBack }: GameBack) {
         </div>
       }
     >
-      <div className="mx-auto inline-grid gap-0.5 rounded-[10px] border border-border p-1.5">
+      <div
+        ref={boardRef}
+        className="mx-auto inline-grid touch-none gap-0.5 rounded-[10px] border border-border p-1.5"
+      >
         {grid.map((row, y) => (
           <div key={y} className="flex gap-0.5">
             {row.map((c, x) => {
@@ -282,7 +305,7 @@ export function SokobanGame({ onBack }: GameBack) {
               return (
                 <div
                   key={`${x}-${y}`}
-                  className={`flex h-8 w-8 items-center justify-center rounded-[4px] text-xs text-on-accent ${cls}`}
+                  className={`flex h-9 w-9 items-center justify-center rounded-[4px] text-xs text-on-accent sm:h-8 sm:w-8 ${cls}`}
                 >
                   {label}
                 </div>
@@ -291,22 +314,19 @@ export function SokobanGame({ onBack }: GameBack) {
           </div>
         ))}
       </div>
-      <div className="mx-auto grid w-40 grid-cols-3 gap-2 sm:hidden">
-        <span />
-        <button type="button" className={secondaryBtnClass} onClick={() => move(0, -1)}>
-          ▲
-        </button>
-        <span />
-        <button type="button" className={secondaryBtnClass} onClick={() => move(-1, 0)}>
-          ◀
-        </button>
-        <button type="button" className={secondaryBtnClass} onClick={() => move(0, 1)}>
-          ▼
-        </button>
-        <button type="button" className={secondaryBtnClass} onClick={() => move(1, 0)}>
-          ▶
-        </button>
-      </div>
+      <DPad
+        className="sm:hidden"
+        onDir={(dir) => {
+          const map = {
+            up: [0, -1],
+            down: [0, 1],
+            left: [-1, 0],
+            right: [1, 0],
+          } as const;
+          const [dx, dy] = map[dir];
+          move(dx, dy);
+        }}
+      />
     </GameShell>
   );
 }
@@ -413,7 +433,7 @@ export function Connect4Game({ onBack }: GameBack) {
           <button
             key={`drop-${c}`}
             type="button"
-            className={secondaryBtnClass + " px-0 text-xs"}
+            className={`${secondaryBtnClass} min-h-11 px-0 text-xs sm:min-h-0`}
             disabled={Boolean(winner)}
             onClick={() => drop(c)}
           >
@@ -663,7 +683,7 @@ export function ReactionGame({ onBack }: GameBack) {
       <button
         type="button"
         onClick={tap}
-        className={`flex h-48 w-full items-center justify-center rounded-[16px] border text-xl font-semibold transition-colors ${
+        className={`flex h-48 w-full items-center justify-center rounded-[16px] border text-xl font-semibold transition-colors sm:h-52 ${
           phase === "go"
             ? "border-accent bg-accent text-on-accent"
             : phase === "wait"

@@ -1,8 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { DPad } from "@/components/games/DPad";
+import { SidePad } from "@/components/games/SidePad";
 import { primaryBtnClass } from "@/components/tools/ui";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { usePageVisible } from "@/hooks/usePageVisible";
+import { useSwipe } from "@/hooks/useSwipe";
 import { isEditableKeyboardTarget } from "@/lib/keyboard";
 import { GameShell, readCssVar, type GameBack } from "./shared";
 
@@ -24,6 +33,7 @@ export function FlappyGame({ onBack }: GameBack) {
   const [best, setBest] = useState(0);
   const [over, setOver] = useState(false);
   const [running, setRunning] = useState(false);
+  const pageVisible = usePageVisible();
 
   const draw = useCallback(() => {
     const c = canvasRef.current?.getContext("2d");
@@ -117,6 +127,14 @@ export function FlappyGame({ onBack }: GameBack) {
     [draw, end],
   );
 
+  useEffect(() => {
+    if (!pageVisible && alive.current) {
+      alive.current = false;
+      setRunning(false);
+      stop();
+    }
+  }, [pageVisible, stop]);
+
   const start = useCallback(() => {
     stop();
     birdY.current = H / 2;
@@ -185,13 +203,24 @@ export function FlappyGame({ onBack }: GameBack) {
         ref={canvasRef}
         width={W}
         height={H}
-        className="mx-auto block h-auto w-full max-w-sm touch-none rounded-[12px] border border-border"
+        className="kit-game-stage mx-auto max-w-sm rounded-[12px] border border-border"
         onPointerDown={(e) => {
           e.preventDefault();
           if (!alive.current) start();
           else flap();
         }}
       />
+      <button
+        type="button"
+        className={`${primaryBtnClass} w-full py-3 sm:hidden`}
+        onPointerDown={(e) => {
+          e.preventDefault();
+          if (!alive.current) start();
+          else flap();
+        }}
+      >
+        {da ? "Flap" : "Flap"}
+      </button>
     </GameShell>
   );
 }
@@ -383,7 +412,7 @@ export function BreakoutGame({ onBack }: GameBack) {
         ref={canvasRef}
         width={W}
         height={H}
-        className="mx-auto block h-auto w-full max-w-md touch-none rounded-[12px] border border-border"
+        className="kit-game-stage mx-auto max-w-md rounded-[12px] border border-border"
         onPointerMove={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
           const x = ((e.clientX - rect.left) / rect.width) * W;
@@ -391,6 +420,16 @@ export function BreakoutGame({ onBack }: GameBack) {
         }}
         onPointerDown={() => {
           if (!running.current) start();
+        }}
+      />
+      <SidePad
+        leftLabel={da ? "Venstre" : "Left"}
+        rightLabel={da ? "Højre" : "Right"}
+        onLeft={() => {
+          paddleX.current = Math.max(0, paddleX.current - 36);
+        }}
+        onRight={() => {
+          paddleX.current = Math.min(W - 72, paddleX.current + 36);
         }}
       />
     </GameShell>
@@ -581,7 +620,7 @@ export function PongGame({ onBack }: GameBack) {
         ref={canvasRef}
         width={W}
         height={H}
-        className="mx-auto block h-auto w-full max-w-md touch-none rounded-[12px] border border-border"
+        className="kit-game-stage mx-auto max-w-md rounded-[12px] border border-border"
         onPointerMove={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
           const y = ((e.clientY - rect.top) / rect.height) * H;
@@ -589,6 +628,16 @@ export function PongGame({ onBack }: GameBack) {
         }}
         onPointerDown={() => {
           if (!running.current) start();
+        }}
+      />
+      <SidePad
+        leftLabel={da ? "Op" : "Up"}
+        rightLabel={da ? "Ned" : "Down"}
+        onLeft={() => {
+          playerY.current = Math.max(0, playerY.current - 28);
+        }}
+        onRight={() => {
+          playerY.current = Math.min(H - 56, playerY.current + 28);
         }}
       />
     </GameShell>
@@ -670,6 +719,7 @@ export function Merge2048Game({ onBack }: GameBack) {
 
   const [board, setBoard] = useState(() => spawn(spawn(empty())));
   const [score, setScore] = useState(0);
+  const boardRef = useRef<HTMLDivElement | null>(null);
   const won = board.some((v) => v >= 2048);
   const lost = !won && !canMove(board);
 
@@ -678,14 +728,28 @@ export function Merge2048Game({ onBack }: GameBack) {
     setScore(0);
   }
 
-  function apply(dir: "L" | "R" | "U" | "D") {
-    if (lost) return;
-    setBoard((prev) => {
-      const res = move(prev, dir);
-      if (res.changed) setScore((s) => s + res.scoreGain);
-      return res.board;
-    });
-  }
+  const apply = useCallback(
+    (dir: "L" | "R" | "U" | "D") => {
+      if (lost) return;
+      setBoard((prev) => {
+        const res = move(prev, dir);
+        if (res.changed) setScore((s) => s + res.scoreGain);
+        return res.board;
+      });
+    },
+    [lost],
+  );
+
+  useSwipe(
+    boardRef,
+    useCallback(
+      (dir) => {
+        const map = { left: "L", right: "R", up: "U", down: "D" } as const;
+        apply(map[dir]);
+      },
+      [apply],
+    ),
+  );
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -707,15 +771,15 @@ export function Merge2048Game({ onBack }: GameBack) {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  });
+  }, [apply]);
 
   return (
     <GameShell
       title="2048"
       hint={
         da
-          ? "Sammenføj ens tal med pile eller WASD. Nå 2048."
-          : "Merge matching numbers with arrows or WASD. Reach 2048."
+          ? "Sammenføj ens tal. Stryg på brættet, eller brug pile/WASD. Nå 2048."
+          : "Merge matching numbers. Swipe the board, or use arrows/WASD. Reach 2048."
       }
       banner={
         won
@@ -738,7 +802,10 @@ export function Merge2048Game({ onBack }: GameBack) {
         </p>
       }
     >
-      <div className="mx-auto grid max-w-xs grid-cols-4 gap-1.5">
+      <div
+        ref={boardRef}
+        className="kit-game-board mx-auto grid max-w-xs touch-none grid-cols-4 gap-1.5"
+      >
         {board.map((v, i) => (
           <div
             key={i}
@@ -750,6 +817,13 @@ export function Merge2048Game({ onBack }: GameBack) {
           </div>
         ))}
       </div>
+      <DPad
+        className="sm:hidden"
+        onDir={(dir) => {
+          const map = { left: "L", right: "R", up: "U", down: "D" } as const;
+          apply(map[dir]);
+        }}
+      />
     </GameShell>
   );
 }
@@ -851,7 +925,7 @@ export function SimonGame({ onBack }: GameBack) {
             key={color}
             type="button"
             onClick={() => press(i)}
-            className="aspect-square rounded-[16px] border border-border transition-opacity duration-100"
+            className="kit-touch-target aspect-square min-h-24 rounded-[16px] border border-border transition-opacity duration-100"
             style={{
               background: color,
               opacity: lit === i ? 1 : 0.45,

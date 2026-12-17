@@ -260,7 +260,7 @@ export function DopaminTool() {
         <button
           ref={clickAreaRef}
           type="button"
-          className="relative flex h-44 w-full items-center justify-center overflow-hidden rounded-[16px] border border-border bg-accent-soft transition-transform duration-100 active:scale-[0.98]"
+          className="relative flex h-48 w-full items-center justify-center overflow-hidden rounded-[16px] border border-border bg-accent-soft transition-transform duration-100 active:scale-[0.98] sm:h-44"
           onPointerDown={(e) => {
             e.preventDefault();
             click(e.clientX, e.clientY);

@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { DPad } from "@/components/games/DPad";
 import {
   KitInput,
   primaryBtnClass,
   secondaryBtnClass,
 } from "@/components/tools/ui";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { useSwipe } from "@/hooks/useSwipe";
 import { isEditableKeyboardTarget } from "@/lib/keyboard";
 import { PuzzleShell, cellBtn, shuffle } from "./shared";
 import type { PuzzleBack } from "./games-a";
@@ -531,6 +533,7 @@ export function MazePuzzle({ onBack }: PuzzleBack) {
 
   const [walls, setWalls] = useState(() => generateMaze(w, h));
   const [pos, setPos] = useState({ x: 0, y: 0 });
+  const boardRef = useRef<HTMLDivElement | null>(null);
   const goal = useMemo(() => ({ x: w - 1, y: h - 1 }), []);
   const won = pos.x === goal.x && pos.y === goal.y;
 
@@ -579,13 +582,30 @@ export function MazePuzzle({ onBack }: PuzzleBack) {
     return () => window.removeEventListener("keydown", onKey);
   }, [tryMove]);
 
+  useSwipe(
+    boardRef,
+    useCallback(
+      (dir) => {
+        const map = {
+          up: [0, -1],
+          down: [0, 1],
+          left: [-1, 0],
+          right: [1, 0],
+        } as const;
+        const [dx, dy] = map[dir];
+        tryMove(dx, dy);
+      },
+      [tryMove],
+    ),
+  );
+
   return (
     <PuzzleShell
       title={da ? "Labyrint" : "Maze"}
       hint={
         da
-          ? "Find vej fra start (øverst til venstre) til mål. Piletaster, WASD eller knapperne."
-          : "Find the path from start (top-left) to the goal. Arrow keys, WASD, or the buttons."
+          ? "Find vej fra start til mål. Stryg, brug knapperne, eller pile/WASD."
+          : "Find the path from start to the goal. Swipe, use the pad, or arrows/WASD."
       }
       won={won}
       wonText={da ? "Du fandt udgangen." : "You reached the exit."}
@@ -595,7 +615,8 @@ export function MazePuzzle({ onBack }: PuzzleBack) {
       backLabel={da ? "Tilbage" : "Back"}
     >
       <div
-        className="mx-auto grid max-w-sm"
+        ref={boardRef}
+        className="kit-game-board mx-auto grid max-w-sm touch-none"
         style={{ gridTemplateColumns: `repeat(${w}, minmax(0, 1fr))` }}
       >
         {Array.from({ length: h * w }, (_, i) => {
@@ -619,22 +640,18 @@ export function MazePuzzle({ onBack }: PuzzleBack) {
           );
         })}
       </div>
-      <div className="mx-auto grid w-40 grid-cols-3 gap-2">
-        <span />
-        <button type="button" className={secondaryBtnClass} onClick={() => tryMove(0, -1)}>
-          ▲
-        </button>
-        <span />
-        <button type="button" className={secondaryBtnClass} onClick={() => tryMove(-1, 0)}>
-          ◀
-        </button>
-        <button type="button" className={secondaryBtnClass} onClick={() => tryMove(0, 1)}>
-          ▼
-        </button>
-        <button type="button" className={secondaryBtnClass} onClick={() => tryMove(1, 0)}>
-          ▶
-        </button>
-      </div>
+      <DPad
+        onDir={(dir) => {
+          const map = {
+            up: [0, -1],
+            down: [0, 1],
+            left: [-1, 0],
+            right: [1, 0],
+          } as const;
+          const [dx, dy] = map[dir];
+          tryMove(dx, dy);
+        }}
+      />
     </PuzzleShell>
   );
 }
