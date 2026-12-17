@@ -3,11 +3,10 @@
 import { useEffect, useState } from "react";
 import { primaryBtnClass } from "@/components/tools/ui";
 import { useDictionary } from "@/i18n/LanguageProvider";
-
-type BeforeInstallPromptEvent = Event & {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
-};
+import {
+  isKitInstalled,
+  type BeforeInstallPromptEvent,
+} from "@/lib/installPrompt";
 
 /** Short home-screen install help. Optional Chrome install prompt when available. */
 export function HomeScreenSection() {
@@ -19,12 +18,7 @@ export function HomeScreenSection() {
   const [installed, setInstalled] = useState(false);
 
   useEffect(() => {
-    const standalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      // iOS Safari
-      ("standalone" in navigator &&
-        Boolean((navigator as Navigator & { standalone?: boolean }).standalone));
-    setInstalled(standalone);
+    setInstalled(isKitInstalled());
 
     const onPrompt = (event: Event) => {
       event.preventDefault();

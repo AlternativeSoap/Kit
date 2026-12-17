@@ -151,6 +151,11 @@ export type Dictionary = {
     homeScreenAndroid: string;
     homeScreenInstall: string;
     homeScreenInstalled: string;
+    installAskTitle: string;
+    installAskBody: string;
+    installAskYes: string;
+    installAskLater: string;
+    installAskGotIt: string;
     pinsTitle: string;
     pinsHelp: string;
     pinTool: string;

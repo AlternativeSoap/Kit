@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   Field,
   KitInput,
@@ -9,12 +15,15 @@ import {
 } from "@/components/tools/ui";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { ToolPrefill } from "@/tools/prefill";
+import { AtlasMap } from "./AtlasMap";
 import {
   COUNTRIES,
   REGIONS,
+  flagEmoji,
+  formatAreaKm2,
+  formatPopulation,
   matchesCountry,
   searchCountries,
-  popBandLabel,
   regionLabel,
   type RegionId,
 } from "./countries";
@@ -27,10 +36,10 @@ function seedFromPrefill(prefill?: ToolPrefill): {
 } {
   const countryId = prefill?.country?.trim().toLowerCase();
   if (countryId && COUNTRIES.some((c) => c.id === countryId)) {
-    const row = COUNTRIES.find((c) => c.id === countryId)!;
+    const found = COUNTRIES.find((c) => c.id === countryId)!;
     return {
-      query: prefill?.q?.trim() || row.nameDa,
-      selectedId: row.id,
+      query: prefill?.q?.trim() || found.nameDa,
+      selectedId: found.id,
     };
   }
   const raw = (prefill?.q ?? "").trim();
@@ -42,64 +51,22 @@ function seedFromPrefill(prefill?: ToolPrefill): {
   };
 }
 
-function WorldDots({
-  countries,
-  selectedId,
-  onSelect,
-  da,
+function Fact({
+  label,
+  children,
+  wide,
 }: {
-  countries: typeof COUNTRIES;
-  selectedId: string;
-  onSelect: (id: string) => void;
-  da: boolean;
+  label: string;
+  children: ReactNode;
+  wide?: boolean;
 }) {
-  const visible = new Set(countries.map((c) => c.id));
-
   return (
-    <svg
-      viewBox="0 0 100 90"
-      className="mx-auto h-auto w-full max-w-lg touch-manipulation"
-      role="img"
-      aria-label={da ? "Verdenskort med lande" : "World map with countries"}
-    >
-      <rect width="100" height="90" rx="2" className="fill-muted/15" />
-      {/* Simplified continents */}
-      <ellipse cx="22" cy="32" rx="16" ry="14" className="fill-muted/20" />
-      <ellipse cx="30" cy="55" rx="11" ry="16" className="fill-muted/20" />
-      <ellipse cx="52" cy="32" rx="14" ry="10" className="fill-muted/20" />
-      <ellipse cx="54" cy="52" rx="12" ry="16" className="fill-muted/20" />
-      <ellipse cx="72" cy="40" rx="16" ry="14" className="fill-muted/20" />
-      <ellipse cx="84" cy="62" rx="10" ry="8" className="fill-muted/20" />
-      <ellipse cx="50" cy="82" rx="8" ry="4" className="fill-muted/15" />
-
-      {COUNTRIES.map((c) => {
-        const active = c.id === selectedId;
-        const dim = !visible.has(c.id);
-        return (
-          <circle
-            key={c.id}
-            cx={c.mx}
-            cy={c.my}
-            r={active ? 2.4 : 1.5}
-            fill={active ? "var(--accent, #5b8def)" : "#6b8cae"}
-            stroke={active ? "var(--foreground, #fff)" : "transparent"}
-            strokeWidth={0.4}
-            opacity={dim ? 0.2 : 1}
-            className="cursor-pointer"
-            role="button"
-            tabIndex={0}
-            aria-label={da ? c.nameDa : c.nameEn}
-            onClick={() => onSelect(c.id)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                onSelect(c.id);
-              }
-            }}
-          />
-        );
-      })}
-    </svg>
+    <div className={wide ? "sm:col-span-2" : undefined}>
+      <dt className="text-[11px] font-medium uppercase tracking-wide text-muted">
+        {label}
+      </dt>
+      <dd className="mt-0.5 text-sm leading-snug text-foreground">{children}</dd>
+    </div>
   );
 }
 
@@ -135,16 +102,24 @@ export function VerdensatlasTool({ prefill }: { prefill?: ToolPrefill } = {}) {
   function select(id: string) {
     setSelectedId(id);
     window.requestAnimationFrame(() => {
-      detailRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      detailRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+      });
     });
   }
 
+  const density =
+    selected.areaKm2 > 0
+      ? Math.round(selected.population / selected.areaKm2)
+      : 0;
+
   return (
-    <div className="kit-tool mx-auto max-w-4xl space-y-5">
+    <div className="kit-tool mx-auto max-w-5xl space-y-5">
       <p className="text-sm leading-relaxed text-muted">
         {da
-          ? "Et udvalg af lande på tværs af kontinenter. Søg eller tryk på et punkt for hovedstad, region, valuta, befolkningsbånd og tidszoner."
-          : "A curated set of countries across continents. Search or tap a point for capital, region, currency, population band, and time zones."}
+          ? "Udforsk lande på et rigtigt verdenskort. Søg eller tryk på et punkt for hovedstad, befolkning, areal, valuta, sprog og tidszoner."
+          : "Explore countries on a real world map. Search or tap a point for capital, population, area, currency, languages, and time zones."}
       </p>
 
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -161,7 +136,11 @@ export function VerdensatlasTool({ prefill }: { prefill?: ToolPrefill } = {}) {
           <KitInput
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={da ? "Land, hovedstad eller valuta" : "Country, capital, or currency"}
+            placeholder={
+              da
+                ? "Land, hovedstad, valuta eller sprog"
+                : "Country, capital, currency, or language"
+            }
             aria-label={da ? "Søg lande" : "Search countries"}
           />
         </Field>
@@ -182,10 +161,10 @@ export function VerdensatlasTool({ prefill }: { prefill?: ToolPrefill } = {}) {
         ))}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <section className="kit-tool-panel space-y-3 p-3 sm:p-4">
           {view === "map" ? (
-            <WorldDots
+            <AtlasMap
               countries={filtered.length ? filtered : COUNTRIES}
               selectedId={selected.id}
               onSelect={select}
@@ -195,22 +174,33 @@ export function VerdensatlasTool({ prefill }: { prefill?: ToolPrefill } = {}) {
 
           {filtered.length === 0 ? (
             <p className="text-sm text-muted">
-              {da ? "Ingen lande matcher søgningen." : "No countries match the search."}
+              {da
+                ? "Ingen lande matcher søgningen."
+                : "No countries match the search."}
             </p>
           ) : (
-            <ul className="max-h-[280px] space-y-1 overflow-y-auto">
+            <ul
+              className={`space-y-1 overflow-y-auto ${
+                view === "map" ? "max-h-[220px]" : "max-h-[min(52dvh,28rem)]"
+              }`}
+            >
               {filtered.map((c) => (
                 <li key={c.id}>
                   <button
                     type="button"
                     onClick={() => select(c.id)}
-                    className={`flex w-full items-center justify-between gap-2 rounded-[8px] border px-3 py-2 text-left text-sm transition-colors ${
+                    className={`flex w-full items-center gap-2.5 rounded-[8px] border px-3 py-2 text-left text-sm transition-colors ${
                       c.id === selected.id
                         ? "border-accent bg-accent-soft text-foreground"
                         : "border-transparent text-muted hover:bg-overlay hover:text-foreground"
                     }`}
                   >
-                    <span className="truncate">{da ? c.nameDa : c.nameEn}</span>
+                    <span className="w-6 shrink-0 text-base leading-none" aria-hidden>
+                      {flagEmoji(c.id)}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate">
+                      {da ? c.nameDa : c.nameEn}
+                    </span>
                     <span className="shrink-0 text-xs tabular-nums text-muted">
                       {c.currency}
                     </span>
@@ -221,61 +211,80 @@ export function VerdensatlasTool({ prefill }: { prefill?: ToolPrefill } = {}) {
           )}
           <p className="text-xs text-muted">
             {da
-              ? `${COUNTRIES.length} lande i atlaset. Punkterne er skematiske, ikke grænser.`
-              : `${COUNTRIES.length} countries in the atlas. Dots are schematic, not borders.`}
+              ? `${COUNTRIES.length} lande. Punkterne ligger ved hovedstæderne.`
+              : `${COUNTRIES.length} countries. Points mark capital cities.`}
           </p>
         </section>
 
-        <section ref={detailRef} className="kit-tool-panel space-y-4 p-4 sm:p-5">
-          <div>
-            <h2 className="text-lg font-semibold text-foreground">
-              {da ? selected.nameDa : selected.nameEn}
-            </h2>
-            <p className="text-xs text-muted">
-              {regionLabel(selected.region, da)}
-            </p>
+        <section
+          ref={detailRef}
+          className="kit-tool-panel space-y-4 p-4 sm:p-5"
+        >
+          <div className="flex items-start gap-3">
+            <span
+              className="mt-0.5 text-3xl leading-none drop-shadow-sm"
+              aria-hidden
+            >
+              {flagEmoji(selected.id)}
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-xl font-semibold tracking-tight text-foreground">
+                {da ? selected.nameDa : selected.nameEn}
+              </h2>
+              <p className="mt-0.5 text-xs text-muted">
+                {regionLabel(selected.region, da)} ·{" "}
+                <span className="uppercase tracking-wide">{selected.id}</span>
+              </p>
+            </div>
           </div>
-          <dl className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <dt className="text-xs font-medium uppercase tracking-wide text-muted">
-                {da ? "Hovedstad" : "Capital"}
-              </dt>
-              <dd className="mt-0.5 text-sm text-foreground">
-                {da ? selected.capitalDa : selected.capitalEn}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium uppercase tracking-wide text-muted">
-                {da ? "Valuta" : "Currency"}
-              </dt>
-              <dd className="mt-0.5 text-sm tabular-nums text-foreground">
-                {selected.currency}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium uppercase tracking-wide text-muted">
-                {da ? "Befolkning (ca.)" : "Population (approx.)"}
-              </dt>
-              <dd className="mt-0.5 text-sm text-foreground">
-                {popBandLabel(selected.popBand, da)}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium uppercase tracking-wide text-muted">
-                {da ? "Region" : "Region"}
-              </dt>
-              <dd className="mt-0.5 text-sm text-foreground">
-                {regionLabel(selected.region, da)}
-              </dd>
-            </div>
-            <div className="sm:col-span-2">
-              <dt className="text-xs font-medium uppercase tracking-wide text-muted">
-                {da ? "Tidszoner" : "Time zones"}
-              </dt>
-              <dd className="mt-0.5 text-sm leading-relaxed text-foreground">
-                {da ? selected.tzNoteDa : selected.tzNoteEn}
-              </dd>
-            </div>
+
+          <dl className="grid gap-3.5 sm:grid-cols-2">
+            <Fact label={da ? "Hovedstad" : "Capital"}>
+              {da ? selected.capitalDa : selected.capitalEn}
+            </Fact>
+            <Fact label={da ? "Landekode" : "Country code"}>
+              <span className="tabular-nums uppercase">{selected.id}</span>
+              <span className="text-muted"> · {selected.callingCode}</span>
+            </Fact>
+            <Fact label={da ? "Befolkning (ca.)" : "Population (approx.)"}>
+              <span className="tabular-nums">
+                {formatPopulation(selected.population, da)}
+              </span>
+            </Fact>
+            <Fact label={da ? "Areal" : "Area"}>
+              <span className="tabular-nums">
+                {formatAreaKm2(selected.areaKm2, da)}
+              </span>
+              {density > 0 ? (
+                <span className="mt-0.5 block text-xs text-muted">
+                  {da
+                    ? `Ca. ${formatPopulation(density, true)} indb./km²`
+                    : `About ${formatPopulation(density, false)} people/km²`}
+                </span>
+              ) : null}
+            </Fact>
+            <Fact label={da ? "Valuta" : "Currency"}>
+              <span className="tabular-nums">{selected.currency}</span>
+              <span className="text-muted">
+                {" "}
+                ·{" "}
+                {da ? selected.currencyNameDa : selected.currencyNameEn}
+              </span>
+            </Fact>
+            <Fact label={da ? "Sprog" : "Languages"}>
+              {da ? selected.languagesDa : selected.languagesEn}
+            </Fact>
+            <Fact label={da ? "Region" : "Region"}>
+              {regionLabel(selected.region, da)}
+            </Fact>
+            <Fact label={da ? "Koordinater" : "Coordinates"}>
+              <span className="tabular-nums">
+                {selected.lat.toFixed(2)}°, {selected.lon.toFixed(2)}°
+              </span>
+            </Fact>
+            <Fact label={da ? "Tidszoner" : "Time zones"} wide>
+              {da ? selected.tzNoteDa : selected.tzNoteEn}
+            </Fact>
           </dl>
         </section>
       </div>

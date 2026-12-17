@@ -14,7 +14,6 @@ import {
   type PeriodicElement,
 } from "@/tools/builtin/periodesystem/elements";
 import {
-  regionLabel,
   searchCountries,
   type Country,
 } from "@/tools/builtin/verdensatlas/countries";
@@ -260,8 +259,8 @@ function countryHit(c: Country, score: number): ContentHit {
     badgeEn: "Country",
     titleDa: c.nameDa,
     titleEn: c.nameEn,
-    subtitleDa: `${c.capitalDa} · ${c.currency} · ${regionLabel(c.region, true)}`,
-    subtitleEn: `${c.capitalEn} · ${c.currency} · ${regionLabel(c.region, false)}`,
+    subtitleDa: `${c.capitalDa} · ${c.currency} · ${c.callingCode}`,
+    subtitleEn: `${c.capitalEn} · ${c.currency} · ${c.callingCode}`,
     href: toolHref("verdensatlas", { country: c.id, q: c.nameDa }),
     score,
   };

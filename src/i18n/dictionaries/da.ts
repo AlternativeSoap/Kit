@@ -78,6 +78,12 @@ export const da: Dictionary = {
       "På Android: åbn Kit i Chrome, tryk menuen, og vælg Tilføj til hjemmeskærm eller Installer app.",
     homeScreenInstall: "Installer Kit",
     homeScreenInstalled: "Kit er allerede tilføjet på denne enhed.",
+    installAskTitle: "Tilføj Kit til hjemmeskærmen?",
+    installAskBody:
+      "Så åbner Kit hurtigere som et ikon. Det er stadig websitet, bare nemmere at finde.",
+    installAskYes: "Ja, vis hvordan",
+    installAskLater: "Ikke nu",
+    installAskGotIt: "Forstået",
     pinsTitle: "Fastgjorte værktøjer",
     pinsHelp: "Fastgjorte værktøjer vises øverst i den tomme søgeliste.",
     pinTool: "Fastgør et værktøj",
@@ -895,7 +901,8 @@ export const da: Dictionary = {
     },
     verdensatlas: {
       name: "Verdensatlas",
-      description: "Udforsk lande med hovedstad, region, valuta og tidszone på et enkelt verdenskort.",
+      description:
+        "Udforsk lande på et rigtigt verdenskort med hovedstad, befolkning, areal, valuta, sprog og tidszoner.",
     },
     ernaring: {
       name: "Ernærings-lab",

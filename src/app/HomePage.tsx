@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { InstallPrompt } from "@/components/InstallPrompt";
 import { KitMark } from "@/components/KitMark";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { SearchShell } from "@/components/search/SearchShell";
@@ -50,6 +51,7 @@ export function HomePage() {
           <MobileTryThisRail />
         </div>
       </div>
+      <InstallPrompt />
     </main>
   );
 }

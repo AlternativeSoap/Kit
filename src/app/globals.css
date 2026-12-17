@@ -715,6 +715,20 @@ html[data-theme="dark"] .simple-tool-panel {
   }
 }
 
+.atlas-map-frame {
+  background: #e8eef4;
+}
+
+.atlas-map-frame .leaflet-container {
+  font: inherit;
+  background: #e8eef4;
+}
+
+.atlas-map-frame .leaflet-control-attribution {
+  font-size: 10px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+}
+
 .kit-segmented-btn:hover {
   color: var(--foreground);
 }

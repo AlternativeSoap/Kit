@@ -78,6 +78,12 @@ export const en: Dictionary = {
       "On Android: open Kit in Chrome, open the menu, then Add to Home screen or Install app.",
     homeScreenInstall: "Install Kit",
     homeScreenInstalled: "Kit is already added on this device.",
+    installAskTitle: "Add Kit to your home screen?",
+    installAskBody:
+      "Open Kit faster from an icon. It is still the website, just easier to find.",
+    installAskYes: "Yes, show me how",
+    installAskLater: "Not now",
+    installAskGotIt: "Got it",
     pinsTitle: "Pinned tools",
     pinsHelp: "Pinned tools appear at the top of the empty search list.",
     pinTool: "Pin a tool",
@@ -900,7 +906,8 @@ export const en: Dictionary = {
     },
     verdensatlas: {
       name: "World atlas",
-      description: "Explore countries with capital, region, currency, and time zone facts on a simple world map.",
+      description:
+        "Explore countries on a real world map with capital, population, area, currency, languages, and time zones.",
     },
     ernaring: {
       name: "Nutrition lab",

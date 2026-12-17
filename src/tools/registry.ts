@@ -3772,7 +3772,8 @@ const kitToolsManual: ToolDefinition[] = [
     id: "verdensatlas",
     slug: "verdensatlas",
     name: "World atlas",
-    description: "Explore countries with capital, region, currency, and time zone facts on a simple world map.",
+    description:
+      "Explore countries on a real world map with capital, population, area, currency, languages, and time zones.",
     aliases: [
       "world atlas",
       "verdensatlas",
