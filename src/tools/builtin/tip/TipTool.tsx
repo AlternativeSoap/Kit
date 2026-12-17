@@ -55,10 +55,16 @@ export function TipTool({ prefill }: { prefill?: ToolPrefill }) {
   );
 
   const result = useMemo(() => {
+    if (!bill.trim()) return null;
     const billN = parseField(bill);
     const tipN = parseField(tipPercent);
     const peopleN = parseField(people);
-    if (billN === undefined || tipN === undefined || peopleN === undefined) {
+    if (
+      billN === undefined ||
+      tipN === undefined ||
+      peopleN === undefined ||
+      !(billN >= 0)
+    ) {
       return null;
     }
     return calculateTip({

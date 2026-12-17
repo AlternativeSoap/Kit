@@ -175,8 +175,8 @@ export function FeriedageTool({ prefill }: { prefill?: ToolPrefill }) {
             </dl>
             <p className="pb-3 text-xs text-muted">
               {da
-                ? "Enkel proportionel model over kalenderåret. Dansk ferielov bruger ferieår og kan afvige. Tjek kontrakt og HR."
-                : "Simple proportional accrual over the calendar year. Danish holiday rules use a holiday year and can differ. Check your contract and HR."}
+                ? "Kun et skøn med jævn optjening over kalenderåret. Ferieloven bruger ferieår, samtidighedsprincip og særlige regler. Brug ikke tallet som facit over for HR eller løn."
+                : "Estimate only with even accrual over the calendar year. Danish holiday law uses a holiday year, concurrent holiday, and special rules. Do not treat this as payroll truth."}
             </p>
           </>
         ) : (

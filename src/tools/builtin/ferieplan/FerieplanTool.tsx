@@ -51,8 +51,11 @@ export function FerieplanTool() {
     [vacation],
   );
   const weekdaysUsed = useMemo(
-    () => countWeekdays(vacationList),
-    [vacationList],
+    () => countWeekdays(
+      vacationList,
+      holidays.map((h) => h.date),
+    ),
+    [vacationList, holidays],
   );
 
   const budgetTotal = useMemo(() => {
@@ -239,8 +242,8 @@ export function FerieplanTool() {
         </h2>
         <p className="text-xs text-muted">
           {da
-            ? "Klik dage omkring helligdage for at markere dem som ferie. Weekender tæller ikke som feriedage."
-            : "Click days around holidays to mark them as leave. Weekends do not count as leave days."}
+            ? "Klik dage omkring helligdage for at markere dem som ferie. Weekender og listede helligdage tæller ikke. Tjek din arbejdsplads for dage som Grundlovsdag."
+            : "Click days around holidays to mark them as leave. Weekends and listed public holidays do not count as leave days. Check your workplace rules for days like Constitution Day."}
         </p>
         <div className="flex flex-wrap gap-1.5">
           {highlightDays.map((d) => {
@@ -271,8 +274,8 @@ export function FerieplanTool() {
         </div>
         <p className="text-sm text-foreground">
           {da
-            ? `Valgte feriedage: ${vacationList.length} · heraf hverdage: ${weekdaysUsed}`
-            : `Selected leave days: ${vacationList.length} · weekdays used: ${weekdaysUsed}`}
+            ? `Valgte dage: ${vacationList.length} · hverdage der tæller som ferie: ${weekdaysUsed} (weekender og listede helligdage tæller ikke)`
+            : `Selected days: ${vacationList.length} · weekdays that count as leave: ${weekdaysUsed} (weekends and listed holidays do not count)`}
         </p>
       </section>
 

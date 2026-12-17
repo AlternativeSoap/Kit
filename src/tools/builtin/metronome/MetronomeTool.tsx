@@ -29,6 +29,7 @@ export function MetronomeTool() {
   const nextNoteRef = useRef(0);
   const beatIndexRef = useRef(0);
   const timerRef = useRef<number | null>(null);
+  const uiTimeoutsRef = useRef<number[]>([]);
   const bpmRef = useRef(bpm);
   const beatsRef = useRef(Number(beats));
   const volumeRef = useRef(volume);
@@ -76,19 +77,26 @@ export function MetronomeTool() {
       scheduleClick(nextNoteRef.current, index === 0);
       const showAt = nextNoteRef.current;
       const delay = Math.max(0, (showAt - ctx.currentTime) * 1000);
-      window.setTimeout(() => {
+      const id = window.setTimeout(() => {
+        uiTimeoutsRef.current = uiTimeoutsRef.current.filter((t) => t !== id);
         setBeat(index);
         setPulseKey((k) => k + 1);
       }, delay);
+      uiTimeoutsRef.current.push(id);
       nextNoteRef.current += secondsPerBeat;
       beatIndexRef.current = index + 1;
     }
   }
 
   useEffect(() => {
+    const clearUiTimeouts = () => {
+      for (const id of uiTimeoutsRef.current) window.clearTimeout(id);
+      uiTimeoutsRef.current = [];
+    };
     if (!running) {
       if (timerRef.current != null) window.clearInterval(timerRef.current);
       timerRef.current = null;
+      clearUiTimeouts();
       return;
     }
     const ctx = ensureCtx();
@@ -96,11 +104,13 @@ export function MetronomeTool() {
     void ctx.resume();
     nextNoteRef.current = ctx.currentTime + 0.05;
     beatIndexRef.current = 0;
+    clearUiTimeouts();
     scheduler();
     timerRef.current = window.setInterval(scheduler, LOOKAHEAD_MS);
     return () => {
       if (timerRef.current != null) window.clearInterval(timerRef.current);
       timerRef.current = null;
+      clearUiTimeouts();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running]);

@@ -18,6 +18,7 @@ import {
   StatStrip,
   ToolShell,
 } from "../_amo/ui";
+import { TradePicker, TradeSummary, useAmoTrade } from "../_amo/TradePicker";
 import {
   buildAgenda,
   discussStats,
@@ -29,6 +30,7 @@ import {
 export function AmodroftelseTool() {
   const { locale } = useLanguage();
   const da = locale === "da";
+  const { tradeId, trade, setTrade } = useAmoTrade();
   const [meta, setMeta] = useState<DiscussMeta>({
     date: new Date().toISOString().slice(0, 10),
     participants: "",
@@ -47,10 +49,12 @@ export function AmodroftelseTool() {
     <ToolShell
       intro={
         da
-          ? "Brug listen til den årlige drøftelse. Kryds af undervejs, skriv aftaler, og kopiér et kort referat til dem der ikke var med."
-          : "Use the list for the yearly discussion. Tick items as you go, write agreements, and copy a short record for people who were not there."
+          ? "Brug listen til den årlige drøftelse mellem ledelse og AMO, eller medarbejderne hvis I ikke har AMO. De første punkter dækker det lovpligtige minimum. Kryds af, skriv aftaler, og kopiér et kort referat."
+          : "Use the list for the yearly discussion between management and the OHS organisation, or employees if you have none. The first items cover the legal minimum. Tick items, write agreements, and copy a short record."
       }
     >
+      <TradePicker tradeId={tradeId} onChange={setTrade} />
+      <TradeSummary trade={trade} />
       <Panel>
         <PanelHeader
           title={da ? "Møde" : "Meeting"}

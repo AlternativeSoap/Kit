@@ -189,8 +189,13 @@ export function MinmaxTool({ prefill }: { prefill?: ToolPrefill }) {
             <Field
               label={
                 da
-                  ? "Efterspørgsel std.afv."
-                  : "Demand std. dev."
+                  ? "Efterspørgsel σ pr. dag"
+                  : "Demand σ per day"
+              }
+              hint={
+                da
+                  ? "Samme periode som leveringstid i dage."
+                  : "Same period as lead time in days."
               }
             >
               <input

@@ -11,7 +11,14 @@ export function calculateTip(args: {
   people: number;
 }): TipResult | null {
   const { bill, tipPercent, people } = args;
-  if (!(bill >= 0) || !(tipPercent >= 0) || !(people >= 1)) return null;
+  if (
+    !(bill >= 0) ||
+    !(tipPercent >= 0) ||
+    !Number.isInteger(people) ||
+    !(people >= 1)
+  ) {
+    return null;
+  }
   const tip = bill * (tipPercent / 100);
   const total = bill + tip;
   return {

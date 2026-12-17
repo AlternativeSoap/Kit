@@ -100,6 +100,13 @@ export function AbcTool({ prefill }: { prefill?: ToolPrefill }) {
       return;
     }
     const limited = parsed.items.slice(0, MAX_ROWS);
+    setPasteError(
+      parsed.warnings.length
+        ? da
+          ? `Indlæst ${limited.length} rækker. ${parsed.warnings.length} advarsel(er): ${parsed.warnings.slice(0, 3).join("; ")}`
+          : `Loaded ${limited.length} rows. ${parsed.warnings.length} warning(s): ${parsed.warnings.slice(0, 3).join("; ")}`
+        : null,
+    );
     setRows(
       limited.map((it, i) => ({
         id: `p-${Date.now()}-${i}`,

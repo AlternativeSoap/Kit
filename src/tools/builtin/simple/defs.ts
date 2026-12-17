@@ -106,7 +106,15 @@ export const SIMPLE_TOOL_DEFS: SimpleToolDef[] = [
     compute: (v) => {
       const price = num(v.price);
       const percent = num(v.percent);
-      if (price === undefined || percent === undefined || price < 0 || percent < 0) return null;
+      if (
+        price === undefined ||
+        percent === undefined ||
+        price < 0 ||
+        percent < 0 ||
+        percent > 100
+      ) {
+        return null;
+      }
       const save = price * (percent / 100);
       return [
         { labelEn: "Sale price", labelDa: "Salgspris", value: round(price - save, 2) },
@@ -1938,7 +1946,7 @@ export const SIMPLE_TOOL_DEFS: SimpleToolDef[] = [
       "Kast rigtige 3D-terninger med animation, eller andre terninger med flere sider.",
     aliases: ["dice", "roll dice", "terning", "coin flip", "mønt"],
     intents: ["dice", "random", "game"],
-    tags: ["everyday"],
+    tags: ["everyday", "spil"],
     popularity: 78,
     volatile: true,
     actionEn: "Roll again",
@@ -2206,7 +2214,7 @@ export const SIMPLE_TOOL_DEFS: SimpleToolDef[] = [
       const to = num(v.to);
       if (from === undefined || to === undefined || from === 0) return null;
       const diff = to - from;
-      const change = (diff / Math.abs(from)) * 100;
+      const change = (diff / from) * 100;
       const direction =
         diff > 0 ? "increase" : diff < 0 ? "decrease" : "unchanged";
       const directionDa =
@@ -2287,7 +2295,17 @@ export const SIMPLE_TOOL_DEFS: SimpleToolDef[] = [
       const r = num(v.rate);
       const t = num(v.years);
       const n = num(v.n) ?? 12;
-      if (P === undefined || r === undefined || t === undefined || P < 0 || t < 0 || n <= 0) return null;
+      if (
+        P === undefined ||
+        r === undefined ||
+        t === undefined ||
+        P < 0 ||
+        r < 0 ||
+        t < 0 ||
+        n <= 0
+      ) {
+        return null;
+      }
       const fv = P * (1 + r / 100 / n) ** (n * t);
       return [
         moneyRow("Future value", "Slutværdi", round(fv, 2)),
@@ -2351,7 +2369,16 @@ export const SIMPLE_TOOL_DEFS: SimpleToolDef[] = [
       const days = num(v.days);
       const price = num(v.kwhPrice);
       if ([w, hours, days, price].some((x) => x === undefined || x! < 0)) return null;
-      if (hours! > 24) return null;
+      if (hours! > 24) {
+        return [
+          {
+            labelEn: "Error",
+            labelDa: "Fejl",
+            value: "Max 24 hours per day.",
+            valueDa: "Max 24 timer pr. dag.",
+          },
+        ];
+      }
       const kwh = (w! * hours! * days!) / 1000;
       return [
         moneyRow("Cost", "Pris", round(kwh * price!, 2)),
@@ -2451,17 +2478,23 @@ export const SIMPLE_TOOL_DEFS: SimpleToolDef[] = [
   },
   {
     id: "vatmargin",
-    nameEn: "Price from cost + margin + VAT",
-    nameDa: "Pris fra kost + avance + moms",
-    descriptionEn: "Build a selling price from cost, margin percent, and VAT.",
-    descriptionDa: "Byg en salgspris ud fra kostpris, avanceprocent og moms.",
-    aliases: ["selling price", "margin vat", "salgspris", "avance moms"],
+    nameEn: "Price from cost + markup + VAT",
+    nameDa: "Pris fra kost + påslag + moms",
+    descriptionEn: "Build a selling price from cost, markup on cost, and VAT.",
+    descriptionDa: "Byg en salgspris ud fra kostpris, påslag på kost og moms.",
+    aliases: ["selling price", "margin vat", "salgspris", "avance moms", "påslag"],
     intents: ["price", "vat", "margin"],
     tags: ["finance"],
     popularity: 85,
     fields: [
       { key: "cost", labelEn: "Cost price", labelDa: "Kostpris", kind: "number", defaultValue: "100" },
-      { key: "margin", labelEn: "Margin (%)", labelDa: "Avance (%)", kind: "number", defaultValue: "40" },
+      {
+        key: "margin",
+        labelEn: "Markup on cost (%)",
+        labelDa: "Påslag på kost (%)",
+        kind: "number",
+        defaultValue: "40",
+      },
       { key: "vat", labelEn: "VAT (%)", labelDa: "Moms (%)", kind: "number", defaultValue: "25" },
     ],
     compute: (v) => {
@@ -2475,7 +2508,7 @@ export const SIMPLE_TOOL_DEFS: SimpleToolDef[] = [
         moneyRow("Price incl. VAT", "Pris inkl. moms", round(incVat, 2)),
         moneyRow("Price excl. VAT", "Pris ekskl. moms", round(exVat, 2)),
         moneyRow("VAT amount", "Momsbeløb", round(incVat - exVat, 2)),
-        moneyRow("Your margin", "Din avance", round(exVat - cost!, 2)),
+        moneyRow("Your markup", "Dit påslag", round(exVat - cost!, 2)),
       ];
     },
   },

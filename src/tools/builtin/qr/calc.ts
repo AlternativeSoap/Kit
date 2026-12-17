@@ -114,6 +114,14 @@ export function buildGeoPayload(opts: {
   return `geo:${lat},${lng}`;
 }
 
+function escapeVcard(text: string): string {
+  return text
+    .replace(/\\/g, "\\\\")
+    .replace(/\n/g, "\\n")
+    .replace(/;/g, "\\;")
+    .replace(/,/g, "\\,");
+}
+
 export function buildVcardPayload(opts: {
   firstName: string;
   lastName: string;
@@ -130,11 +138,11 @@ export function buildVcardPayload(opts: {
   const lines = [
     "BEGIN:VCARD",
     "VERSION:3.0",
-    `N:${last};${first};;;`,
-    `FN:${full}`,
+    `N:${escapeVcard(last)};${escapeVcard(first)};;;`,
+    `FN:${escapeVcard(full)}`,
   ];
-  if (opts.org?.trim()) lines.push(`ORG:${opts.org.trim()}`);
-  if (opts.title?.trim()) lines.push(`TITLE:${opts.title.trim()}`);
+  if (opts.org?.trim()) lines.push(`ORG:${escapeVcard(opts.org.trim())}`);
+  if (opts.title?.trim()) lines.push(`TITLE:${escapeVcard(opts.title.trim())}`);
   if (opts.phone?.trim()) lines.push(`TEL;TYPE=CELL:${opts.phone.trim()}`);
   if (opts.email?.trim()) lines.push(`EMAIL:${opts.email.trim()}`);
   if (opts.url?.trim()) lines.push(`URL:${opts.url.trim()}`);
@@ -153,6 +161,7 @@ export function buildEventPayload(opts: {
   const start = toIcsLocal(opts.start);
   if (!title || !start) return null;
   const end = opts.end?.trim() ? toIcsLocal(opts.end) : null;
+  if (end && end < start) return null;
   const lines = [
     "BEGIN:VEVENT",
     `SUMMARY:${escapeIcsText(title)}`,
@@ -173,6 +182,7 @@ export function buildUrlOrTextPayload(value: string, asUrl: boolean): string | n
   const trimmed = value.trim();
   if (!trimmed) return null;
   if (!asUrl) return trimmed;
+  if (/^https?:\/\/?$/i.test(trimmed)) return null;
   if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) return trimmed;
   if (/^[\w.-]+\.[\w.-]+(\/|\?|#|$)/i.test(trimmed)) {
     return `https://${trimmed}`;

@@ -45,27 +45,46 @@ export const APV_STEPS = {
 
 export const APV_STEP_HELP = {
   da: [
-    "Beskriv kort hvor I arbejder, og hvad der typisk belaster kroppen, tempoet eller sikkerheden.",
-    "Skriv de konkrete problemer, I ser eller hører fra kolleger.",
+    "Beskriv kort hvor I arbejder, og hvad der typisk belaster kroppen, tempoet eller sikkerheden. Medtag også sygefravær, hvis I kender mønstre.",
+    "Skriv de konkrete problemer, I ser eller hører fra kolleger. Involver AMO eller medarbejderne.",
     "Marker hvor alvorligt hvert problem er. Start med de værste.",
-    "Skriv hvad der skal gøres, hvem der gør det, og hvornår.",
+    "Skriv hvad der skal gøres, hvem der gør det, og hvornår. Notér gerne årsag og omfang, og at AMO/medarbejdere er inddraget.",
     "Se om planen bliver fulgt, og om løsningerne faktisk hjælper.",
   ],
   en: [
-    "Briefly describe where people work, and what usually strains the body, the pace, or safety.",
-    "Write the concrete problems you see or hear from colleagues.",
+    "Briefly describe where people work, and what usually strains the body, the pace, or safety. Include sickness absence patterns if you know them.",
+    "Write the concrete problems you see or hear from colleagues. Involve the OHS organisation or employees.",
     "Mark how serious each problem is. Start with the worst ones.",
-    "Write what will be done, who will do it, and by when.",
+    "Write what will be done, who will do it, and by when. Note cause and extent when you can, and that OHS/employees took part.",
     "Check whether the plan is followed, and whether the fixes actually help.",
   ],
 } as const;
 
 export const APV_AREAS = {
-  da: ["Fysisk", "Sikkerhed", "Psykisk", "Kemisk", "Løft og ergonomi", "Andet"],
-  en: ["Physical", "Safety", "Mental", "Chemical", "Lifting and ergonomics", "Other"],
+  da: [
+    "Fysisk",
+    "Sikkerhed",
+    "Psykisk",
+    "Kemisk",
+    "Løft og ergonomi",
+    "Sygefravær",
+    "Andet",
+  ],
+  en: [
+    "Physical",
+    "Safety",
+    "Mental",
+    "Chemical",
+    "Lifting and ergonomics",
+    "Sickness absence",
+    "Other",
+  ],
 } as const;
 
-export function emptyApv(da: boolean): ApvDocument {
+export function emptyApv(
+  da: boolean,
+  mappingExample?: string,
+): ApvDocument {
   const today = new Date().toISOString().slice(0, 10);
   const next = new Date();
   next.setFullYear(next.getFullYear() + 3);
@@ -73,22 +92,29 @@ export function emptyApv(da: boolean): ApvDocument {
     workplace: "",
     revisedAt: today,
     nextReview: next.toISOString().slice(0, 10),
-    mappingNotes: da
-      ? "Eksempel: Lager og terminal. Tunge løft af gods, truckkørsel, omlæsning og tidspres i spidsbelastning."
-      : "Example: Warehouse and terminal. Heavy lifting, forklift work, reloading, and time pressure at peaks.",
+    mappingNotes:
+      mappingExample ??
+      (da
+        ? "Beskriv arbejdssteder, typiske belastninger og hvordan I følger op."
+        : "Describe workplaces, typical strains, and how you follow up."),
     findings: [],
     actions: [],
   };
 }
 
-export function exampleFinding(da: boolean): ApvFinding {
+export function exampleFinding(
+  da: boolean,
+  description?: string,
+): ApvFinding {
   return {
     id: `f-example-${Date.now()}`,
-    description: da
-      ? "Tunge og uhåndterlige emner løftes fra lave paller uden hjælpemidler."
-      : "Heavy and awkward items are lifted from low pallets without aids.",
-    area: da ? "Løft og ergonomi" : "Lifting and ergonomics",
-    severity: "high",
+    description:
+      description ??
+      (da
+        ? "Et konkret arbejdsmiljøproblem der bør vurderes og handles på."
+        : "A concrete OHS problem that should be assessed and acted on."),
+    area: da ? "Sikkerhed" : "Safety",
+    severity: "medium",
   };
 }
 

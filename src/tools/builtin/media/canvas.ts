@@ -159,6 +159,30 @@ async function bitmapToImage(
   }
 }
 
+/** Cap long edge so huge camera photos do not exhaust GPU/RAM in editors. */
+const MAX_IMAGE_EDGE = 4096;
+
+async function downscaleIfNeeded(
+  loaded: { img: HTMLImageElement; objectUrl: string },
+): Promise<{ img: HTMLImageElement; objectUrl: string }> {
+  const w = loaded.img.naturalWidth || loaded.img.width;
+  const h = loaded.img.naturalHeight || loaded.img.height;
+  const longEdge = Math.max(w, h);
+  if (!(longEdge > MAX_IMAGE_EDGE)) return loaded;
+
+  const scale = MAX_IMAGE_EDGE / longEdge;
+  const canvas = drawToCanvas(loaded.img, w * scale, h * scale);
+  URL.revokeObjectURL(loaded.objectUrl);
+  const blob = await canvasToNativeBlob(canvas, "image/jpeg", 0.92);
+  const objectUrl = URL.createObjectURL(blob);
+  try {
+    return await loadHtmlImage(objectUrl);
+  } catch (error) {
+    URL.revokeObjectURL(objectUrl);
+    throw error;
+  }
+}
+
 export async function loadImageFromFile(
   file: File,
 ): Promise<{ img: HTMLImageElement; objectUrl: string }> {
@@ -174,7 +198,7 @@ export async function loadImageFromFile(
 
   const objectUrl = URL.createObjectURL(source);
   try {
-    return await loadHtmlImage(objectUrl);
+    return await downscaleIfNeeded(await loadHtmlImage(objectUrl));
   } catch {
     URL.revokeObjectURL(objectUrl);
   }
@@ -182,7 +206,7 @@ export async function loadImageFromFile(
   if (typeof createImageBitmap === "function") {
     try {
       const bitmap = await createImageBitmap(source);
-      return bitmapToImage(bitmap);
+      return await downscaleIfNeeded(await bitmapToImage(bitmap));
     } catch {
       // Fall through.
     }

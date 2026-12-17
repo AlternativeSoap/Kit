@@ -27,6 +27,7 @@ export function ProcentTool({ prefill }: { prefill?: ToolPrefill }) {
   const [b, setB] = useState(prefillNumber(prefill, "b") ?? "250");
 
   const result = useMemo(() => {
+    if (!a.trim() || !b.trim()) return null;
     const x = Number(a.replace(",", "."));
     const y = Number(b.replace(",", "."));
     if (mode === "of") return percentOf(x, y);

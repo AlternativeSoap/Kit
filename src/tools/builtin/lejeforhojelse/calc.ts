@@ -29,7 +29,7 @@ export function calculateRentIncrease(args: {
 
   if (mode === "percent") {
     const pct = args.increasePercent;
-    if (pct === undefined || !Number.isFinite(pct) || pct < 0) return null;
+    if (pct === undefined || !Number.isFinite(pct)) return null;
     increasePercent = pct;
     newRent = currentRent * (1 + pct / 100);
   } else {

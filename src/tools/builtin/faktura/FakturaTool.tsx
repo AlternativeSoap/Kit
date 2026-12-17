@@ -42,9 +42,15 @@ function money(n: number, locale: string) {
   }).format(n);
 }
 
-function parseNum(raw: string) {
-  const n = Number(raw.replace(",", "."));
-  return Number.isFinite(n) ? n : 0;
+function parseNum(raw: string): number | undefined {
+  const trimmed = raw.trim();
+  if (!trimmed) return undefined;
+  const n = Number(trimmed.replace(",", "."));
+  return Number.isFinite(n) ? n : undefined;
+}
+
+function parseNumOr(raw: string, fallback: number): number {
+  return parseNum(raw) ?? fallback;
 }
 
 function formatDateLabel(iso: string, locale: string) {
@@ -199,7 +205,15 @@ export function FakturaTool() {
     const parsed = lines.map((line) => {
       const qty = parseNum(line.qty);
       const price = parseNum(line.price);
-      return { ...line, qty, price, sum: qty * price };
+      const qtyN = qty ?? 0;
+      const priceN = price ?? 0;
+      return {
+        ...line,
+        qty: qtyN,
+        price: priceN,
+        sum: qtyN * priceN,
+        incomplete: Boolean(line.desc.trim()) && (qty === undefined || price === undefined),
+      };
     });
     const base = computeInvoiceTotals({
       lines: parsed.map((line) => ({
@@ -208,14 +222,15 @@ export function FakturaTool() {
         unit: line.unit,
         price: line.price,
       })),
-      discountPct: parseNum(discountPct),
-      vatPct: parseNum(vatPct),
+      discountPct: parseNumOr(discountPct, 0),
+      vatPct: parseNumOr(vatPct, 25),
       reverseCharge,
     });
     return {
       ...base,
       lines: parsed,
       currency: currency.trim() || (da ? "DKK" : "EUR"),
+      hasIncompleteLines: parsed.some((line) => line.incomplete),
     };
   }, [lines, discountPct, vatPct, reverseCharge, currency, da]);
 
@@ -226,6 +241,7 @@ export function FakturaTool() {
   }
 
   async function exportPdf() {
+    if (missingCore || totals.hasIncompleteLines) return;
     setBusy(true);
     try {
       const bytes = await buildInvoicePdf({
@@ -244,8 +260,8 @@ export function FakturaTool() {
         dueDate,
         deliveryDate,
         currency: totals.currency,
-        vatPct: parseNum(vatPct),
-        discountPct: parseNum(discountPct),
+        vatPct: parseNumOr(vatPct, 25),
+        discountPct: parseNumOr(discountPct, 0),
         reverseCharge,
         poReference,
         bankName,
@@ -285,6 +301,7 @@ export function FakturaTool() {
     !buyerAddress.trim() ||
     !invoiceNo.trim() ||
     !issueDate ||
+    totals.hasIncompleteLines ||
     totals.lines.every((line) => !line.desc.trim() && line.price === 0);
 
   return (
@@ -465,7 +482,10 @@ export function FakturaTool() {
                 <p className="text-sm text-muted">
                   {da ? "Linjebeløb" : "Line total"}{" "}
                   <span className="font-medium tabular-nums text-foreground">
-                    {money(parseNum(line.qty) * parseNum(line.price), locale)}{" "}
+                    {money(
+                      (parseNum(line.qty) ?? 0) * (parseNum(line.price) ?? 0),
+                      locale,
+                    )}{" "}
                     {totals.currency}
                   </span>
                 </p>
@@ -517,7 +537,7 @@ export function FakturaTool() {
             <button
               type="button"
               className={primaryBtnClass}
-              disabled={busy}
+              disabled={busy || missingCore}
               onClick={() => void exportPdf()}
             >
               {busy

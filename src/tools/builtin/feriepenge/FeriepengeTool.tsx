@@ -43,8 +43,10 @@ export function FeriepengeTool({ prefill }: { prefill?: ToolPrefill }) {
   );
 
   const result = useMemo(() => {
+    if (!pay.trim() || !rate.trim()) return null;
     const payN = Number(pay.replace(",", "."));
     const rateN = Number(rate.replace(",", "."));
+    if (!(payN > 0)) return null;
     return calculateFeriepenge(payN, rateN);
   }, [pay, rate]);
 

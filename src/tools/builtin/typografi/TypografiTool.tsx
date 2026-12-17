@@ -93,7 +93,11 @@ export function TypografiTool() {
   const lh = clamp(Number(lineHeight) || 1.5, 0.8, 3);
   const tracking = clamp(Number(letterSpacing) || 0, -0.1, 0.5);
 
-  const cssSnippet = `font-family: ${fontFamily};
+  const cssFontFamily = `"${fontFamily
+    .replace(/\\/g, "\\\\")
+    .replace(/"/g, '\\"')
+    .replace(/[\n\r;]/g, " ")}"`;
+  const cssSnippet = `font-family: ${cssFontFamily};
 font-size: ${sizePx}px;
 font-weight: ${weightN};
 line-height: ${lh};

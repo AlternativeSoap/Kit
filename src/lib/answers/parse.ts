@@ -43,6 +43,7 @@ import {
 } from "@/tools/builtin/termin/calc";
 import {
   calculateKilometerpenge,
+  DEFAULT_LOW_RATE_PER_KM,
   DEFAULT_RATE_PER_KM,
   type KilometerpengeResult,
 } from "@/tools/builtin/kilometerpenge/calc";
@@ -394,7 +395,7 @@ function parseMileage(query: string, locale: Locale): AnswerSpec | null {
     rate,
     "simple",
     20_000,
-    2.23,
+    DEFAULT_LOW_RATE_PER_KM,
   );
   return result ? { kind: "mileage", km, rate, result } : null;
 }

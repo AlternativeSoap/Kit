@@ -46,8 +46,10 @@ export function MomsTool({ prefill }: { prefill?: ToolPrefill }) {
   );
 
   const result = useMemo(() => {
+    if (!amount.trim() || !rate.trim()) return null;
     const amountN = Number(amount.replace(",", "."));
     const rateN = Number(rate.replace(",", "."));
+    if (!(amountN > 0)) return null;
     return calculateMoms(amountN, rateN, mode);
   }, [amount, rate, mode]);
 

@@ -22,6 +22,7 @@ import {
   ToneBadge,
   ToolShell,
 } from "../_amo/ui";
+import { TradePicker, TradeSummary, useAmoTrade } from "../_amo/TradePicker";
 import {
   APV_AREAS,
   APV_STEP_HELP,
@@ -50,6 +51,7 @@ function uid(prefix: string) {
 export function ApvTool() {
   const { locale } = useLanguage();
   const da = locale === "da";
+  const { tradeId, trade, setTrade } = useAmoTrade();
   const [step, setStep] = useState<ApvStep>(1);
   const [doc, setDoc] = useState<ApvDocument>(() => emptyApv(da));
   const [hydrated, setHydrated] = useState(false);
@@ -102,15 +104,20 @@ export function ApvTool() {
     setDoc((prev) => ({ ...prev, actions: [...prev.actions, action] }));
   };
 
+  const tradeExample = da ? trade.apvExampleDa : trade.apvExampleEn;
+
   return (
     <ToolShell
       wide
       intro={
         da
-          ? "Gå trin for trin gennem en APV. Skriv problemer, lav en plan, og tjek op. Alt gemmes kun i din browser."
-          : "Go step by step through a workplace assessment. Write problems, make a plan, and follow up. Everything stays only in your browser."
+          ? "Gå trin for trin gennem en APV. Vælg fag for et eksempel, skriv problemer, lav en plan, og tjek op. Alt gemmes kun i din browser."
+          : "Go step by step through a workplace assessment. Pick a trade for an example, write problems, make a plan, and follow up. Everything stays only in your browser."
       }
     >
+      <TradePicker tradeId={tradeId} onChange={setTrade} />
+      <TradeSummary trade={trade} />
+
       <StepRail
         steps={[...APV_STEPS[da ? "da" : "en"]]}
         current={step}
@@ -177,7 +184,22 @@ export function ApvTool() {
             onChange={(e) =>
               setDoc((prev) => ({ ...prev, mappingNotes: e.target.value }))
             }
+            placeholder={tradeExample}
           />
+          {!doc.mappingNotes.trim() ? (
+            <button
+              type="button"
+              className={`${secondaryBtnClass} mt-3`}
+              onClick={() =>
+                setDoc((prev) => ({
+                  ...prev,
+                  mappingNotes: tradeExample,
+                }))
+              }
+            >
+              {da ? "Indsæt fageksempel" : "Insert trade example"}
+            </button>
+          ) : null}
         </Panel>
       ) : null}
 
@@ -203,7 +225,10 @@ export function ApvTool() {
                     onClick={() =>
                       setDoc((prev) => ({
                         ...prev,
-                        findings: [...prev.findings, exampleFinding(da)],
+                        findings: [
+                          ...prev.findings,
+                          exampleFinding(da, tradeExample),
+                        ],
                       }))
                     }
                   >

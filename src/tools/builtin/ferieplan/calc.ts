@@ -224,8 +224,21 @@ export function suggestBridgeSpans(
     .sort((a, b) => a.start.localeCompare(b.start));
 }
 
-export function countWeekdays(dates: string[]): number {
-  return dates.filter((d) => !isWeekend(d)).length;
+export function countWeekdays(
+  dates: string[],
+  holidayDates?: ReadonlySet<string> | readonly string[],
+): number {
+  const holidays =
+    holidayDates instanceof Set
+      ? holidayDates
+      : holidayDates
+        ? new Set(holidayDates)
+        : null;
+  return dates.filter((d) => {
+    if (isWeekend(d)) return false;
+    if (holidays?.has(d)) return false;
+    return true;
+  }).length;
 }
 
 export function eachDay(start: string, end: string): string[] {

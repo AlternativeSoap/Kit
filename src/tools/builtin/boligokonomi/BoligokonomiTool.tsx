@@ -6,7 +6,9 @@ import { useLanguage } from "@/i18n/LanguageProvider";
 import { simulateBolig, withHigherRate, type BoligResult, type YearRow } from "./calc";
 
 function num(s: string) {
-  return Number(s.replace(",", "."));
+  const trimmed = s.trim();
+  if (!trimmed) return NaN;
+  return Number(trimmed.replace(",", "."));
 }
 
 function money(n: number, locale: string) {

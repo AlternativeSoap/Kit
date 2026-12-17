@@ -213,9 +213,9 @@ export const QUIZ_QUESTIONS: readonly QuizQuestion[] = [
     ],
     correctId: "a",
     explainDa:
-      "Gruppen arbejder tæt på hverdagen. Den består typisk af en arbejdsleder og en AMR.",
+      "I virksomheder med arbejdsmiljøgrupper (typisk fra omkring 35 ansatte) består gruppen ofte af en arbejdsleder og en AMR. Fra ca. 10 ansatte skal der normalt være AMO, men formen afhænger af størrelse.",
     explainEn:
-      "The group works close to daily work. It usually includes a supervisor and a representative.",
+      "In workplaces with health and safety groups (often from about 35 employees), the group often includes a supervisor and a representative. From about 10 employees an OHS organisation is normally required, but the form depends on size.",
   },
   {
     id: "q9",
@@ -285,8 +285,10 @@ export const QUIZ_QUESTIONS: readonly QuizQuestion[] = [
       },
       {
         id: "b",
-        textDa: "Hvad der skal gøres, hvem der gør det, og hvornår",
-        textEn: "What will be done, who will do it, and by when",
+        textDa:
+          "Hvad der skal gøres, hvem der gør det, hvornår, og gerne årsag/omfang",
+        textEn:
+          "What will be done, who will do it, by when, and ideally cause/extent",
       },
       {
         id: "c",
@@ -296,9 +298,9 @@ export const QUIZ_QUESTIONS: readonly QuizQuestion[] = [
     ],
     correctId: "b",
     explainDa:
-      "Uden ansvarlig og frist bliver planen sjældent til noget i praksis.",
+      "En handlingsplan skal mindst have handling, ansvarlig og frist. Det er også godt at beskrive problemets art, alvor og årsag, og at AMO eller medarbejderne er inddraget.",
     explainEn:
-      "Without an owner and a deadline, plans rarely turn into real change.",
+      "An action plan needs at least the action, an owner, and a deadline. It also helps to describe nature, severity, and cause, and that the OHS organisation or employees took part.",
   },
   {
     id: "q12",
@@ -361,9 +363,9 @@ export const QUIZ_QUESTIONS: readonly QuizQuestion[] = [
   {
     id: "q14",
     promptDa:
-      "En tung vare står ustabilt på en palle. Hvad er det vigtigste næste skridt efter at se faren?",
+      "En tung vare står ustabilt på en palle og kan tippe. Hvad er det vigtigste første skridt?",
     promptEn:
-      "A heavy item sits unsteadily on a pallet. What is the most important next step after spotting the hazard?",
+      "A heavy item sits unsteadily on a pallet and could tip. What is the most important first step?",
     options: [
       {
         id: "a",
@@ -372,8 +374,10 @@ export const QUIZ_QUESTIONS: readonly QuizQuestion[] = [
       },
       {
         id: "b",
-        textDa: "Vurdere risikoen og finde en praktisk løsning",
-        textEn: "Assess the risk and find a practical solution",
+        textDa:
+          "Sikre faren med det samme (advar, afspær, støt eller flyt sikkert), og vurder derefter",
+        textEn:
+          "Secure the hazard at once (warn, barrier, brace, or move safely), then assess",
       },
       {
         id: "c",
@@ -383,9 +387,9 @@ export const QUIZ_QUESTIONS: readonly QuizQuestion[] = [
     ],
     correctId: "b",
     explainDa:
-      "Det er ikke nok at se faren. Vurder risikoen, og hjælp med at finde en løsning der kan bruges i praksis.",
+      "Ved akut tippe- eller faldrisiko kommer øjeblikkelig sikring først. Derefter vurderer I risikoen og finder en varig løsning.",
     explainEn:
-      "Spotting the hazard is not enough. Assess the risk and help find a solution that works in practice.",
+      "With an imminent tip or fall risk, secure the scene first. Then assess the risk and find a lasting fix.",
   },
   {
     id: "q15",
@@ -400,9 +404,9 @@ export const QUIZ_QUESTIONS: readonly QuizQuestion[] = [
       {
         id: "b",
         textDa:
-          "At tale om, hvordan arbejdsmiljøarbejdet er gået, og hvad I prioriterer næste år",
+          "At følge op på målene, aftale samarbejdet for næste år, tale om kompetencer/uddannelse, og prioritere indsatsen",
         textEn:
-          "To talk about how health and safety work went, and what you prioritise next year",
+          "To follow up on goals, agree next year’s cooperation, discuss skills/training, and set priorities",
       },
       {
         id: "c",
@@ -412,9 +416,9 @@ export const QUIZ_QUESTIONS: readonly QuizQuestion[] = [
     ],
     correctId: "b",
     explainDa:
-      "Drøftelsen er et årligt status- og planlægningsmøde mellem ledelse og AMO.",
+      "Drøftelsen er mere end status. Den skal også organisere samarbejdet, vurdere om målene er nået, se på kompetencer og (med AMO) eventuelt supplerende uddannelse, og sætte retning for næste år.",
     explainEn:
-      "The discussion is a yearly status and planning meeting between management and the health and safety organisation.",
+      "The discussion is more than a status update. It should also organise cooperation, check whether goals were met, review skills and (with an OHS organisation) possible extra training, and set direction for next year.",
   },
 ];
 

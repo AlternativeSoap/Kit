@@ -248,7 +248,7 @@ export function SmedTool({ prefill }: { prefill?: ToolPrefill }) {
               {result.roiPercent !== null ? (
                 <div className="flex justify-between gap-4">
                   <dt className="text-muted">
-                    {da ? "Årlig ROI" : "Annual ROI"}
+                    {da ? "Årligt afkast (simpelt)" : "Simple annual return"}
                   </dt>
                   <dd className="font-medium">
                     {formatNumber(result.roiPercent, locale, 0)}%

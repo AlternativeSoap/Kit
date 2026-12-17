@@ -11,6 +11,7 @@ import {
   PanelHeader,
   ToolShell,
 } from "../_amo/ui";
+import { TradePicker, TradeSummary, useAmoTrade } from "../_amo/TradePicker";
 import {
   AM_AREAS,
   AM_ROLES,
@@ -23,6 +24,7 @@ type Tab = "terms" | "roles" | "areas";
 export function AmobegreberTool() {
   const { locale } = useLanguage();
   const da = locale === "da";
+  const { tradeId, trade, setTrade } = useAmoTrade();
   const [tab, setTab] = useState<Tab>("terms");
   const [query, setQuery] = useState("");
 
@@ -33,10 +35,12 @@ export function AmobegreberTool() {
     <ToolShell
       intro={
         da
-          ? "Her kan du slå de vigtigste ord op, se hvem der har ansvar, og huske forskellen på fysisk, psykisk, sikkerhed og kemi."
-          : "Look up the key words, see who is responsible, and remember the difference between physical, mental, safety, and chemical topics."
+          ? "Her kan du slå de vigtigste ord op, se hvem der har ansvar, og huske forskellen på fysisk, psykisk, sikkerhed og kemi. Vælg fag for branchefokus."
+          : "Look up the key words, see who is responsible, and remember the difference between physical, mental, safety, and chemical topics. Pick a trade for sector focus."
       }
     >
+      <TradePicker tradeId={tradeId} onChange={setTrade} />
+      <TradeSummary trade={trade} />
       <Segmented
         value={tab}
         onChange={setTab}

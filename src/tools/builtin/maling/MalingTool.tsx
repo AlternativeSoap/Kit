@@ -53,11 +53,15 @@ export function MalingTool({ prefill }: { prefill?: ToolPrefill }) {
   );
 
   const result = useMemo(() => {
+    const areaTrimmed = area.trim();
     const areaN = parseField(area);
+    if (areaTrimmed !== "" && (areaN === undefined || areaN <= 0)) {
+      return null;
+    }
     return calculatePaint({
-      lengthM: parseField(length),
-      heightM: parseField(height),
-      areaM2: areaN,
+      lengthM: areaTrimmed ? undefined : parseField(length),
+      heightM: areaTrimmed ? undefined : parseField(height),
+      areaM2: areaTrimmed ? areaN : undefined,
       openingsM2: parseField(openings) ?? 0,
       coats: parseField(coats) ?? 0,
       coverageM2PerL: parseField(coverage) ?? 0,

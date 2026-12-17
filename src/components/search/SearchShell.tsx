@@ -1,7 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import {
   contextFromAnswer,
@@ -182,10 +189,14 @@ export function SearchShell({
   }, []);
 
   const trimmed = query.trim();
+  // Keep the input snappy; defer the heavy catalog score/answer work.
+  const deferredQuery = useDeferredValue(query);
+  const deferredTrimmed = deferredQuery.trim();
+  const searchPending = deferredTrimmed !== trimmed;
 
   const shortcutHit = useMemo(() => {
     void shortcutTick;
-    const shortcut = findShortcut(trimmed);
+    const shortcut = findShortcut(deferredTrimmed);
     if (!shortcut) return null;
     const tool = getToolById(shortcut.toolId);
     if (!tool) return null;
@@ -198,19 +209,20 @@ export function SearchShell({
       matchTier: "exact",
     };
     return hit;
-  }, [trimmed, shortcutTick]);
+  }, [deferredTrimmed, shortcutTick]);
 
+  // Library browse uses the live query so Enter / CTA do not lag behind typing.
   const libraryBrowse = Boolean(trimmed && isLibraryQuery(trimmed));
 
   const hits = useMemo(() => {
-    if (!trimmed || libraryBrowse) return [];
+    if (!deferredTrimmed || libraryBrowse) return [];
     if (shortcutHit) return [shortcutHit];
-    return searchTools(trimmed, dictionary, {
+    return searchTools(deferredTrimmed, dictionary, {
       usage: usageCounts,
       excluded: excludedIds,
     });
   }, [
-    trimmed,
+    deferredTrimmed,
     libraryBrowse,
     dictionary,
     shortcutHit,
@@ -220,34 +232,36 @@ export function SearchShell({
 
   const querySuggestions = useMemo(
     () =>
-      trimmed && !libraryBrowse ? suggestQueries(trimmed, dictionary) : [],
-    [trimmed, libraryBrowse, dictionary],
+      deferredTrimmed && !libraryBrowse
+        ? suggestQueries(deferredTrimmed, dictionary)
+        : [],
+    [deferredTrimmed, libraryBrowse, dictionary],
   );
 
   const contentHits = useMemo(
     () =>
-      trimmed && !libraryBrowse
-        ? searchContent(trimmed, dictionary, locale, 8)
+      deferredTrimmed && !libraryBrowse
+        ? searchContent(deferredTrimmed, dictionary, locale, 8)
         : [],
-    [trimmed, libraryBrowse, dictionary, locale],
+    [deferredTrimmed, libraryBrowse, dictionary, locale],
   );
 
   const debugInfo = useMemo(() => {
-    if (!kitDebug || !trimmed) return null;
-    return diagnoseSearch(trimmed, dictionary, locale);
-  }, [kitDebug, trimmed, dictionary, locale]);
+    if (!kitDebug || !deferredTrimmed) return null;
+    return diagnoseSearch(deferredTrimmed, dictionary, locale);
+  }, [kitDebug, deferredTrimmed, dictionary, locale]);
 
   const answerSpec = useMemo(() => {
-    if (!trimmed) return null;
-    const continued = parseContinuation(trimmed, continuation);
+    if (!deferredTrimmed) return null;
+    const continued = parseContinuation(deferredTrimmed, continuation);
     if (continued) return continued;
-    return parseAnswer(trimmed, locale, new Date());
-  }, [trimmed, locale, continuation]);
+    return parseAnswer(deferredTrimmed, locale, new Date());
+  }, [deferredTrimmed, locale, continuation]);
 
   // Keep continuation only while it still applies; clear on unrelated answers.
   useEffect(() => {
     queueMicrotask(() => {
-      if (!trimmed) {
+      if (!deferredTrimmed) {
         setContinuation(null);
         return;
       }
@@ -271,7 +285,29 @@ export function SearchShell({
         setContinuation(null);
       }
     });
-  }, [answerSpec, locale, trimmed]);
+  }, [answerSpec, locale, deferredTrimmed]);
+
+  // Warm the catalog index while the page is idle so the first search is faster.
+  useEffect(() => {
+    const warm = () => {
+      void import("@/lib/search/indexCatalog").then((m) => {
+        m.getCatalogIndex();
+      });
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (
+        cb: () => void,
+        opts?: { timeout: number },
+      ) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === "function") {
+      const id = w.requestIdleCallback(warm, { timeout: 2500 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const t = window.setTimeout(warm, 600);
+    return () => window.clearTimeout(t);
+  }, []);
 
   const answer = useMemo(() => {
     if (!answerSpec) return null;
@@ -285,8 +321,8 @@ export function SearchShell({
 
   const groups: SuggestGroup[] = useMemo(() => {
     if (libraryBrowse) return [];
-    if (trimmed) {
-      const matched = groupSearchHits(hits, dictionary, trimmed);
+    if (deferredTrimmed) {
+      const matched = groupSearchHits(hits, dictionary, deferredTrimmed);
       const answerTool =
         answer?.toolId !== undefined
           ? getToolById(answer.toolId)
@@ -319,7 +355,7 @@ export function SearchShell({
       { label: dictionary.search.suggestions, tools: suggestions },
     ];
   }, [
-    trimmed,
+    deferredTrimmed,
     libraryBrowse,
     hits,
     answer,
@@ -772,11 +808,12 @@ export function SearchShell({
       ) : (
         <SuggestPanel
           groups={groups}
-          query={trimmed}
+          query={deferredTrimmed || trimmed}
           activeIndex={activeIndex}
           flatTools={flatTools}
           open={showPanel}
           variant={variant}
+          pending={searchPending && Boolean(trimmed)}
           suggestions={panelSuggestions}
           onPickSuggestion={(next) => {
             if (isLibraryQuery(next)) {

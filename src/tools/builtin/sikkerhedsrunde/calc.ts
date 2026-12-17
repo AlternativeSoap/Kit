@@ -9,8 +9,15 @@ export type CheckItem = {
 };
 
 export type RoundTemplateId =
+  | "general"
   | "lager"
   | "truck"
+  | "byggeri"
+  | "kontor"
+  | "handel"
+  | "industri"
+  | "sundhed"
+  | "hotel"
   | "fysisk"
   | "psykisk"
   | "kemisk";
@@ -22,7 +29,69 @@ export type RoundTemplate = {
   items: Array<{ id: string; textDa: string; textEn: string }>;
 };
 
+/** Preferred walk template for a stored AMO trade id. */
+export function templateForTrade(tradeId: string): RoundTemplateId {
+  const map: Record<string, RoundTemplateId> = {
+    general: "general",
+    lager: "lager",
+    byggeri: "byggeri",
+    kontor: "kontor",
+    handel: "handel",
+    industri: "industri",
+    sundhed: "sundhed",
+    hotel: "hotel",
+  };
+  return map[tradeId] ?? "general";
+}
+
 export const ROUND_TEMPLATES: readonly RoundTemplate[] = [
+  {
+    id: "general",
+    titleDa: "Generel runde",
+    titleEn: "General walk",
+    items: [
+      {
+        id: "g1",
+        textDa: "Er nødudgange og flugtveje frie?",
+        textEn: "Are emergency exits and escape routes clear?",
+      },
+      {
+        id: "g2",
+        textDa: "Er gulve tørre og uden snublefare?",
+        textEn: "Are floors dry and free of trip hazards?",
+      },
+      {
+        id: "g3",
+        textDa: "Er lyset godt nok til arbejdet?",
+        textEn: "Is the lighting good enough for the work?",
+      },
+      {
+        id: "g4",
+        textDa: "Kan man hurtigt finde førstehjælp og brandudstyr?",
+        textEn: "Can people quickly find first aid and fire equipment?",
+      },
+      {
+        id: "g5",
+        textDa: "Er instruktioner og skilte tydelige?",
+        textEn: "Are instructions and signs clear?",
+      },
+      {
+        id: "g6",
+        textDa: "Kan folk sige fra ved usikkert arbejde?",
+        textEn: "Can people refuse unsafe work?",
+      },
+      {
+        id: "g7",
+        textDa: "Er der orden og ryddelighed i arbejdsområdet?",
+        textEn: "Is the work area tidy and in order?",
+      },
+      {
+        id: "g8",
+        textDa: "Virker ventilation og indeklima rimeligt?",
+        textEn: "Do ventilation and indoor climate feel reasonable?",
+      },
+    ],
+  },
   {
     id: "lager",
     titleDa: "Lager / terminal",
@@ -77,8 +146,10 @@ export const ROUND_TEMPLATES: readonly RoundTemplate[] = [
     items: [
       {
         id: "t1",
-        textDa: "Kører kun personer med gyldigt certifikat?",
-        textEn: "Do only certified people drive?",
+        textDa:
+          "Kører kun personer med dokumenteret truckuddannelse / gyldigt bevis for den pågældende truck?",
+        textEn:
+          "Do only people with documented forklift training / a valid certificate for that truck type drive?",
       },
       {
         id: "t2",
@@ -109,6 +180,238 @@ export const ROUND_TEMPLATES: readonly RoundTemplate[] = [
         id: "t7",
         textDa: "Er udsyn og spejle frie?",
         textEn: "Are visibility and mirrors clear?",
+      },
+    ],
+  },
+  {
+    id: "byggeri",
+    titleDa: "Byggeri / anlæg",
+    titleEn: "Construction",
+    items: [
+      {
+        id: "b1",
+        textDa: "Er stillads, stiger og arbejde i højde sikret?",
+        textEn: "Are scaffolding, ladders, and work at height secured?",
+      },
+      {
+        id: "b2",
+        textDa: "Bruges hjelm, fodværn og øvrige værnemidler hvor krævet?",
+        textEn: "Are helmets, footwear, and other PPE used where required?",
+      },
+      {
+        id: "b3",
+        textDa: "Er maskiner og værktøj i forsvarlig stand?",
+        textEn: "Are machines and tools in a safe condition?",
+      },
+      {
+        id: "b4",
+        textDa: "Er støv, støj og vibrationer begrænset så godt som muligt?",
+        textEn: "Are dust, noise, and vibration limited as much as possible?",
+      },
+      {
+        id: "b5",
+        textDa: "Er adgangsveje og grave/åbninger afspærret?",
+        textEn: "Are access routes and openings/excavations barriered?",
+      },
+      {
+        id: "b6",
+        textDa: "Er der orden på pladsen, så snuble- og faldrisiko er lav?",
+        textEn: "Is the site tidy so trip and fall risk is low?",
+      },
+      {
+        id: "b7",
+        textDa: "Ved folk hvad de gør ved ulykke eller brand?",
+        textEn: "Do people know what to do in an accident or fire?",
+      },
+    ],
+  },
+  {
+    id: "kontor",
+    titleDa: "Kontor / administration",
+    titleEn: "Office / admin",
+    items: [
+      {
+        id: "c1",
+        textDa: "Er skærm, stol og bord indstillet så skulder og nakke belastes mindst?",
+        textEn: "Are screen, chair, and desk set to reduce shoulder and neck strain?",
+      },
+      {
+        id: "c2",
+        textDa: "Er der mulighed for at skifte stilling og holde pauser?",
+        textEn: "Can people change posture and take breaks?",
+      },
+      {
+        id: "c3",
+        textDa: "Er lys, blænding og støjniveau til at arbejde i?",
+        textEn: "Are light, glare, and noise workable?",
+      },
+      {
+        id: "c4",
+        textDa: "Er kabler og gangarealer uden snublefare?",
+        textEn: "Are cables and walkways free of trip hazards?",
+      },
+      {
+        id: "c5",
+        textDa: "Kan tidspres og uklare forventninger tages op?",
+        textEn: "Can time pressure and unclear expectations be raised?",
+      },
+      {
+        id: "c6",
+        textDa: "Virker nødudgange og brandudstyr i kontoret?",
+        textEn: "Do emergency exits and fire equipment work in the office?",
+      },
+    ],
+  },
+  {
+    id: "handel",
+    titleDa: "Handel / butik",
+    titleEn: "Retail / shop",
+    items: [
+      {
+        id: "h1",
+        textDa: "Er gulve tørre, og er spild ryddet hurtigt?",
+        textEn: "Are floors dry, and is spillage cleared quickly?",
+      },
+      {
+        id: "h2",
+        textDa: "Er hylder og varer stablet så de ikke kan falde ned?",
+        textEn: "Are shelves and goods stacked so they cannot fall?",
+      },
+      {
+        id: "h3",
+        textDa: "Bruges hjælpemidler ved tunge vareleverancer?",
+        textEn: "Are aids used for heavy deliveries?",
+      },
+      {
+        id: "h4",
+        textDa: "Er kasse- og kundezoner overskuelige og sikre?",
+        textEn: "Are till and customer zones clear and safe?",
+      },
+      {
+        id: "h5",
+        textDa: "Er der plan for trusler, tyveri eller konflikter?",
+        textEn: "Is there a plan for threats, theft, or conflicts?",
+      },
+      {
+        id: "h6",
+        textDa: "Er nødudgange frie bag og i butikken?",
+        textEn: "Are emergency exits clear in the back and shop floor?",
+      },
+    ],
+  },
+  {
+    id: "industri",
+    titleDa: "Industri / produktion",
+    titleEn: "Industry / production",
+    items: [
+      {
+        id: "i1",
+        textDa: "Er afskærmning og nødstop på maskiner i orden?",
+        textEn: "Are guards and emergency stops on machines in order?",
+      },
+      {
+        id: "i2",
+        textDa: "Er der orden omkring linjer og gangarealer?",
+        textEn: "Is there order around lines and walkways?",
+      },
+      {
+        id: "i3",
+        textDa: "Bruges høreværn og øvrige værnemidler dér, hvor det kræves?",
+        textEn: "Are hearing and other PPE used where required?",
+      },
+      {
+        id: "i4",
+        textDa: "Er kemikalier mærket og sikkerhedsdatablade tilgængelige?",
+        textEn: "Are chemicals labelled and safety data sheets available?",
+      },
+      {
+        id: "i5",
+        textDa: "Er lockout/tagout eller tilsvarende aftalt ved vedligehold?",
+        textEn: "Is lockout/tagout or similar agreed for maintenance?",
+      },
+      {
+        id: "i6",
+        textDa: "Er støj, støv og varme under kontrol i området?",
+        textEn: "Are noise, dust, and heat under control in the area?",
+      },
+      {
+        id: "i7",
+        textDa: "Kan folk stoppe linjen ved fare uden at blive straffet?",
+        textEn: "Can people stop the line if there is danger without being punished?",
+      },
+    ],
+  },
+  {
+    id: "sundhed",
+    titleDa: "Sundhed / omsorg",
+    titleEn: "Health / care",
+    items: [
+      {
+        id: "s1",
+        textDa: "Bruges forflytningshjælpemidler ved tunge personløft?",
+        textEn: "Are transfer aids used for heavy person handling?",
+      },
+      {
+        id: "s2",
+        textDa: "Er der handsker, håndsprit og hygiejnerutiner på plads?",
+        textEn: "Are gloves, hand sanitiser, and hygiene routines in place?",
+      },
+      {
+        id: "s3",
+        textDa: "Kan volds- og trusselsituationer meldes og følges op?",
+        textEn: "Can violence and threats be reported and followed up?",
+      },
+      {
+        id: "s4",
+        textDa: "Er der tid og bemanding til forsvarlig pleje?",
+        textEn: "Is there time and staffing for safe care?",
+      },
+      {
+        id: "s5",
+        textDa: "Er skarpe genstande og medicin opbevaret forsvarligt?",
+        textEn: "Are sharps and medicine stored safely?",
+      },
+      {
+        id: "s6",
+        textDa: "Er der mulighed for debrief efter svære hændelser?",
+        textEn: "Is there a chance to debrief after difficult incidents?",
+      },
+    ],
+  },
+  {
+    id: "hotel",
+    titleDa: "Hotel / restaurant",
+    titleEn: "Hotel / restaurant",
+    items: [
+      {
+        id: "r1",
+        textDa: "Er gulve i køkken og servering tørre og skridsikre?",
+        textEn: "Are kitchen and service floors dry and non-slip?",
+      },
+      {
+        id: "r2",
+        textDa: "Er knive, skæremaskiner og varme overflader sikret?",
+        textEn: "Are knives, slicers, and hot surfaces secured?",
+      },
+      {
+        id: "r3",
+        textDa: "Bruges hjælpemidler ved tunge bakker og varer?",
+        textEn: "Are aids used for heavy trays and goods?",
+      },
+      {
+        id: "r4",
+        textDa: "Er rengøringsmidler mærket og opbevaret sikkert?",
+        textEn: "Are cleaning products labelled and stored safely?",
+      },
+      {
+        id: "r5",
+        textDa: "Er der plan for brand, evakuering og førstehjælp?",
+        textEn: "Is there a plan for fire, evacuation, and first aid?",
+      },
+      {
+        id: "r6",
+        textDa: "Kan tempo og sene vagter tages op som arbejdsmiljø?",
+        textEn: "Can pace and late shifts be raised as OHS topics?",
       },
     ],
   },

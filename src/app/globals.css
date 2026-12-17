@@ -729,6 +729,21 @@ html[data-theme="dark"] .simple-tool-panel {
   animation: kit-result-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
+@keyframes kit-dopamine-float {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -28px);
+  }
+}
+
+.kit-dopamine-float {
+  animation: kit-dopamine-float 0.7s ease-out forwards;
+}
+
 @keyframes kit-result-in {
   from {
     opacity: 0;

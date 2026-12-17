@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { KitMark } from "@/components/KitMark";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -13,10 +14,16 @@ import { useDictionary } from "@/i18n/LanguageProvider";
 
 export function HomePage() {
   const dictionary = useDictionary();
+  const router = useRouter();
 
   useEffect(() => {
     document.title = dictionary.brand;
   }, [dictionary.brand]);
+
+  useEffect(() => {
+    router.prefetch("/library");
+    router.prefetch("/settings");
+  }, [router]);
 
   return (
     <main className="relative flex min-h-full min-h-dvh flex-1 flex-col">

@@ -50,10 +50,14 @@ export function LanTool({ prefill }: { prefill?: ToolPrefill }) {
   );
 
   const result = useMemo(() => {
+    if (!principal.trim() || !rate.trim() || !years.trim()) return null;
     const principalN = Number(principal.replace(",", "."));
     const rateN = Number(rate.replace(",", "."));
     const yearsN = Number(years.replace(",", "."));
-    const extraN = Number(extraMonths.replace(",", "."));
+    const extraN = Number(
+      (extraMonths.trim() || "0").replace(",", "."),
+    );
+    if (!Number.isInteger(extraN)) return null;
     const termMonths = termMonthsFromYearsAndExtra(yearsN, extraN);
     if (termMonths === null) return null;
     return calculateLan(principalN, rateN, termMonths);

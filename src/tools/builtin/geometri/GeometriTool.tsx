@@ -22,7 +22,9 @@ import {
 type Mode = "shapes" | "pythagoras";
 
 function num(raw: string, fallback: number): number {
-  const v = Number(String(raw).replace(",", "."));
+  const trimmed = String(raw).trim();
+  if (!trimmed) return fallback;
+  const v = Number(trimmed.replace(",", "."));
   return Number.isFinite(v) ? v : fallback;
 }
 

@@ -62,12 +62,23 @@ function scoreField(
   return Math.max(40, 60 - Math.abs(f.length - q.length));
 }
 
+const candidatesCache = new Map<string, Candidate[]>();
+let candidatesCacheLocaleKey = "";
+
 function candidatesFor(
   tool: ToolDefinition,
   dictionary: Dictionary,
 ): Candidate[] {
+  const localeKey = dictionary.brand;
+  if (localeKey !== candidatesCacheLocaleKey) {
+    candidatesCache.clear();
+    candidatesCacheLocaleKey = localeKey;
+  }
+  const cached = candidatesCache.get(tool.id);
+  if (cached) return cached;
+
   const copy = getToolCopy(dictionary, tool.id);
-  return [
+  const list: Candidate[] = [
     { label: copy.name, weight: 0, allowFuzzy: true },
     { label: tool.slug, weight: -2, allowFuzzy: true },
     { label: copy.description, weight: -18, allowFuzzy: false },
@@ -97,6 +108,8 @@ function candidatesFor(
       allowFuzzy: true,
     })),
   ];
+  candidatesCache.set(tool.id, list);
+  return list;
 }
 
 /** Best score for one query string against one tool. */
@@ -174,11 +187,12 @@ export function matchToolTokens(
   // Single-token / short phrase: also try the full remainder string first so
   // "password generator" still exact-matches the alias.
   const whole = scoreQueryAgainstTool(query, tool, dictionary);
-  const perToken: ScoredField[] = [];
-  for (const token of tokens) {
-    const hit = scoreTokenAgainstTool(token, tool, dictionary);
-    if (hit && hit.score >= 40) perToken.push(hit);
-  }
+  const tokenHits: Array<ScoredField | null> = tokens.map((token) =>
+    scoreTokenAgainstTool(token, tool, dictionary),
+  );
+  const perToken = tokenHits.filter(
+    (hit): hit is ScoredField => Boolean(hit && hit.score >= 40),
+  );
 
   if (perToken.length === 0 && !whole) return null;
 
@@ -223,11 +237,11 @@ export function matchToolTokens(
   }
 
   // Average across all query tokens so missing words pull the score down.
-  const scored = tokens.map((token) => {
-    const hit = scoreTokenAgainstTool(token, tool, dictionary);
-    return hit && hit.score >= 40 ? hit.score : 0;
-  });
-  const avg = scored.reduce((sum, value) => sum + value, 0) / totalTokens;
+  const avg =
+    tokenHits.reduce(
+      (sum, hit) => sum + (hit && hit.score >= 40 ? hit.score : 0),
+      0,
+    ) / totalTokens;
   const coverageBonus = (matchedTokens / totalTokens) * 12;
   const bestLabel = perToken.reduce((a, b) => (a.score >= b.score ? a : b));
 

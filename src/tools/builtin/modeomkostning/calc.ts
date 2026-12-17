@@ -36,7 +36,9 @@ export function calculateMeetingCost(
   )) {
     return null;
   }
-  if (attendees < 1 || hourlyRate < 0) return null;
+  if (!Number.isInteger(attendees) || attendees < 1 || hourlyRate < 0) {
+    return null;
+  }
   if (hours < 0 || minutes < 0 || prepMinutes < 0) return null;
   if (weeklyMeetings < 0) return null;
 

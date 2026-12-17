@@ -17,6 +17,7 @@ import {
   ToneBadge,
   ToolShell,
 } from "../_amo/ui";
+import { TradePicker, TradeSummary, useAmoTrade } from "../_amo/TradePicker";
 import {
   QUIZ_QUESTIONS,
   scoreMessage,
@@ -28,6 +29,7 @@ import {
 export function AmrquizTool() {
   const { locale } = useLanguage();
   const da = locale === "da";
+  const { tradeId, trade, setTrade } = useAmoTrade();
   const [seed, setSeed] = useState(() => Date.now());
   const [answers, setAnswers] = useState<QuizAnswerMap>({});
   const [submitted, setSubmitted] = useState(false);
@@ -61,10 +63,12 @@ export function AmrquizTool() {
     <ToolShell
       intro={
         da
-          ? "15 korte spørgsmål om AMR, AMO, APV og ansvar. Når du er færdig, får du en forklaring på hvert svar."
-          : "15 short questions about the representative role, organisation, workplace assessment, and responsibility. When you finish, you get an explanation for each answer."
+          ? "15 korte spørgsmål om AMR, AMO, APV og ansvar. Når du er færdig, får du en forklaring på hvert svar. Fagvalget huskes til de øvrige AMO-værktøjer."
+          : "15 short questions about the representative role, organisation, workplace assessment, and responsibility. When you finish, you get an explanation for each answer. Your trade choice is remembered across AMO tools."
       }
     >
+      <TradePicker tradeId={tradeId} onChange={setTrade} />
+      <TradeSummary trade={trade} />
       <Panel>
         <PanelHeader
           title={da ? "Test dig selv" : "Test yourself"}

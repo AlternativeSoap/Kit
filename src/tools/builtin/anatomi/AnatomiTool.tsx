@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Field,
   KitInput,
@@ -95,8 +95,14 @@ export function AnatomiTool() {
     });
   }, [system, query]);
 
+  useEffect(() => {
+    if (!filtered.some((p) => p.id === selectedId)) {
+      setSelectedId(filtered[0]?.id ?? PARTS[0]?.id ?? "heart");
+    }
+  }, [filtered, selectedId]);
+
   const selected =
-    PARTS.find((p) => p.id === selectedId) ??
+    filtered.find((p) => p.id === selectedId) ??
     filtered[0] ??
     PARTS[0]!;
 

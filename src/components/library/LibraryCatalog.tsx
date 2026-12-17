@@ -9,9 +9,15 @@ import { getToolCopy } from "@/i18n/tools";
 import { getUsageCounts } from "@/lib/personal";
 import { listLibraryCatalog, sortLibraryEntries } from "@/lib/search";
 import { normalize } from "@/lib/search/normalize";
+import {
+  LIBRARY_CATEGORIES,
+  toolIdsForCategory,
+  type LibraryCategoryId,
+} from "@/tools/libraryCategories";
 import type { ToolDefinition } from "@/tools/types";
 
 type LibraryScope = "tools" | "sites" | "all";
+type CategoryFilter = "all" | LibraryCategoryId;
 
 function ToolList({ tools }: { tools: ToolDefinition[] }) {
   const dictionary = useDictionary();
@@ -79,11 +85,56 @@ function matchesFilter(
   return haystack.includes(query);
 }
 
+function FilterChips<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  options: Array<{ id: T; label: string; count?: number }>;
+  onChange: (id: T) => void;
+}) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-wrap gap-1">
+      {options.map((option) => {
+        const active = option.id === value;
+        return (
+          <button
+            key={option.id}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onChange(option.id)}
+            className={`kit-touch-target inline-flex items-center gap-2 rounded-[10px] px-3 py-2 text-sm font-medium transition-colors sm:min-h-0 ${
+              active
+                ? "bg-accent text-on-accent"
+                : "text-muted hover:bg-accent-soft hover:text-foreground"
+            }`}
+          >
+            {option.label}
+            {option.count != null ? (
+              <span
+                className={`tabular-nums text-xs ${
+                  active ? "text-on-accent/80" : "text-muted"
+                }`}
+              >
+                {option.count}
+              </span>
+            ) : null}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export function LibraryCatalog() {
   const { dictionary } = useLanguage();
   const t = dictionary.library;
   const [filter, setFilter] = useState("");
   const [scope, setScope] = useState<LibraryScope>("tools");
+  const [category, setCategory] = useState<CategoryFilter>("all");
   const [usageCounts, setUsageCounts] = useState<Record<string, number>>({});
   const [randomSalt] = useState(() => {
     const day = Math.floor(Date.now() / 86_400_000);
@@ -117,22 +168,41 @@ export function LibraryCatalog() {
 
   const query = normalize(filter);
 
+  const categoryIds = useMemo(
+    () => (category === "all" ? null : toolIdsForCategory(category)),
+    [category],
+  );
+
   const filtered = useMemo(() => {
-    return {
-      builtins: sortLibraryEntries(
-        catalog.builtins.filter((tool) =>
-          matchesFilter(tool, dictionary, query),
-        ),
-        sortOptions,
-      ),
-      externals: sortLibraryEntries(
-        catalog.externals.filter((tool) =>
-          matchesFilter(tool, dictionary, query),
-        ),
-        sortOptions,
-      ),
-    };
-  }, [catalog, dictionary, query, sortOptions]);
+    const builtins = sortLibraryEntries(
+      catalog.builtins.filter((tool) => {
+        if (categoryIds && !categoryIds.has(tool.id)) return false;
+        return matchesFilter(tool, dictionary, query);
+      }),
+      sortOptions,
+    );
+    const externals =
+      category === "all"
+        ? sortLibraryEntries(
+            catalog.externals.filter((tool) =>
+              matchesFilter(tool, dictionary, query),
+            ),
+            sortOptions,
+          )
+        : [];
+    return { builtins, externals };
+  }, [catalog, category, categoryIds, dictionary, query, sortOptions]);
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<LibraryCategoryId, number> = { spil: 0 };
+    for (const cat of LIBRARY_CATEGORIES) {
+      const ids = new Set(cat.toolIds);
+      counts[cat.id] = catalog.builtins.filter(
+        (tool) => ids.has(tool.id) && matchesFilter(tool, dictionary, query),
+      ).length;
+    }
+    return counts;
+  }, [catalog.builtins, dictionary, query]);
 
   const scopeOptions: Array<{
     id: LibraryScope;
@@ -156,8 +226,25 @@ export function LibraryCatalog() {
     },
   ];
 
-  const showTools = scope === "tools" || scope === "all";
-  const showSites = scope === "sites" || scope === "all";
+  const categoryOptions: Array<{
+    id: CategoryFilter;
+    label: string;
+    count?: number;
+  }> = [
+    { id: "all", label: t.categoryAll },
+    ...LIBRARY_CATEGORIES.map((cat) => ({
+      id: cat.id as CategoryFilter,
+      label: t.categories[cat.id],
+      count: categoryCounts[cat.id],
+    })),
+  ];
+
+  const effectiveScope: LibraryScope =
+    category !== "all" && scope === "sites" ? "tools" : scope;
+  const showTools = effectiveScope === "tools" || effectiveScope === "all";
+  const showSites =
+    category === "all" &&
+    (effectiveScope === "sites" || effectiveScope === "all");
   const visibleTools = showTools ? filtered.builtins : [];
   const visibleSites = showSites ? filtered.externals : [];
   const total = visibleTools.length + visibleSites.length;
@@ -174,37 +261,22 @@ export function LibraryCatalog() {
       </header>
 
       <div className="mb-8 space-y-4">
-        <div
-          role="group"
-          aria-label={t.scopeLabel}
-          className="flex flex-wrap gap-1"
-        >
-          {scopeOptions.map((option) => {
-            const active = option.id === scope;
-            return (
-              <button
-                key={option.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setScope(option.id)}
-                className={`kit-touch-target inline-flex items-center gap-2 rounded-[10px] px-3 py-2 text-sm font-medium transition-colors sm:min-h-0 ${
-                  active
-                    ? "bg-accent text-on-accent"
-                    : "text-muted hover:bg-accent-soft hover:text-foreground"
-                }`}
-              >
-                {option.label}
-                <span
-                  className={`tabular-nums text-xs ${
-                    active ? "text-on-accent/80" : "text-muted"
-                  }`}
-                >
-                  {option.count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        <FilterChips
+          label={t.scopeLabel}
+          value={effectiveScope}
+          options={scopeOptions}
+          onChange={setScope}
+        />
+
+        <FilterChips
+          label={t.categoryLabel}
+          value={category}
+          options={categoryOptions}
+          onChange={(id) => {
+            setCategory(id);
+            if (id !== "all") setScope("tools");
+          }}
+        />
 
         <label className="block">
           <span className="sr-only">{t.filterLabel}</span>
@@ -224,9 +296,11 @@ export function LibraryCatalog() {
         <div className="space-y-10">
           {visibleTools.length > 0 ? (
             <section>
-              {scope === "all" ? (
+              {effectiveScope === "all" || category !== "all" ? (
                 <h2 className="mb-3 text-xs font-medium uppercase tracking-[0.06em] text-muted">
-                  {t.toolsHeading}
+                  {category !== "all"
+                    ? t.categories[category]
+                    : t.toolsHeading}
                 </h2>
               ) : null}
               <ToolList tools={visibleTools} />
@@ -234,7 +308,7 @@ export function LibraryCatalog() {
           ) : null}
           {visibleSites.length > 0 ? (
             <section>
-              {scope === "all" ? (
+              {effectiveScope === "all" ? (
                 <h2 className="mb-3 text-xs font-medium uppercase tracking-[0.06em] text-muted">
                   {t.sitesHeading}
                 </h2>

@@ -323,7 +323,7 @@ export function GaeldTool({ prefill }: { prefill?: ToolPrefill }) {
                       {da ? "Rente" : "Int."}
                     </th>
                     <th className="py-1 font-medium">
-                      {da ? "Betalt af" : "Paid off"}
+                      {da ? "Indfriet" : "Paid off this month"}
                     </th>
                   </tr>
                 </thead>

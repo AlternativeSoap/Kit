@@ -23,6 +23,7 @@ import {
   ToolShell,
   type Tone,
 } from "../_amo/ui";
+import { TradePicker, TradeSummary, useAmoTrade } from "../_amo/TradePicker";
 import {
   AREA_OPTIONS,
   CONSEQUENCE_LABELS,
@@ -66,21 +67,20 @@ function blank(da: boolean): RiskItemInput {
 export function RisikovurderingTool() {
   const { locale } = useLanguage();
   const da = locale === "da";
+  const { tradeId, trade, setTrade } = useAmoTrade();
   const [items, setItems] = useState<RiskItemInput[]>(() => [
     {
       ...blank(da),
-      title: da
-        ? "Tung håndvask ustabil på palle"
-        : "Heavy sink unstable on pallet",
-      area: da ? "Løft og ergonomi" : "Lifting and ergonomics",
+      title: da ? "Eksempel: uhensigtsmæssig belastning" : "Example: awkward strain",
+      area: da ? "Sikkerhed" : "Safety",
       likelihood: 3,
-      consequence: 4,
+      consequence: 3,
       notes: da
-        ? "Risiko for væltning og rygskader ved håndtering."
-        : "Risk of tip-over and back injury during handling.",
+        ? "Erstat med et konkret forhold fra jeres arbejdssted."
+        : "Replace with a concrete issue from your workplace.",
       mitigation: da
-        ? "Bedre palleplacering og hjælpemidler."
-        : "Better pallet placement and handling aids.",
+        ? "Beskriv den praktiske løsning I vil prøve."
+        : "Describe the practical fix you will try.",
     },
   ]);
 
@@ -107,6 +107,8 @@ export function RisikovurderingTool() {
           : "Choose how likely something is, and how bad it could be. The number helps you prioritise. It is a talking tool, not a final answer."
       }
     >
+      <TradePicker tradeId={tradeId} onChange={setTrade} />
+      <TradeSummary trade={trade} />
       <StatStrip>
         <Stat label={da ? "Risici" : "Risks"} value={results.length} accent />
         <Stat label={da ? "Kritiske" : "Critical"} value={counts.critical} />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CopyButton } from "@/components/tools/CopyButton";
 import {
   Field,
@@ -21,11 +21,14 @@ import {
   ToneBadge,
   ToolShell,
 } from "../_amo/ui";
+import { TradePicker, TradeSummary, useAmoTrade } from "../_amo/TradePicker";
+import type { AmoTradeId } from "../_amo/trades";
 import {
   ROUND_TEMPLATES,
   buildItems,
   roundStats,
   roundToText,
+  templateForTrade,
   type CheckItem,
   type CheckStatus,
   type RoundTemplateId,
@@ -34,11 +37,21 @@ import {
 export function SikkerhedsrundeTool() {
   const { locale } = useLanguage();
   const da = locale === "da";
-  const [templateId, setTemplateId] = useState<RoundTemplateId>("lager");
-  const [items, setItems] = useState<CheckItem[]>(() => buildItems("lager"));
+  const { tradeId, trade, setTrade, hydrated } = useAmoTrade();
+  const [templateId, setTemplateId] = useState<RoundTemplateId>("general");
+  const [items, setItems] = useState<CheckItem[]>(() => buildItems("general"));
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [area, setArea] = useState("");
   const [by, setBy] = useState("");
+  const [tradeSynced, setTradeSynced] = useState(false);
+
+  useEffect(() => {
+    if (!hydrated || tradeSynced) return;
+    const next = templateForTrade(tradeId);
+    setTemplateId(next);
+    setItems(buildItems(next));
+    setTradeSynced(true);
+  }, [hydrated, tradeId, tradeSynced]);
 
   const stats = useMemo(() => roundStats(items), [items]);
   const exportText = useMemo(
@@ -61,14 +74,30 @@ export function SikkerhedsrundeTool() {
     setItems(buildItems(id));
   };
 
+  const onTradeChange = (id: AmoTradeId) => {
+    setTrade(id);
+    const next = templateForTrade(id);
+    loadTemplate(next);
+  };
+
+  const hints = da ? trade.roundHintsDa : trade.roundHintsEn;
+
   return (
     <ToolShell
       intro={
         da
-          ? "Gå en runde med klare ja/nej-spørgsmål. Markér OK, afvigelse eller ikke relevant, og skriv en note dér hvor noget skal rettes."
-          : "Walk through clear yes/no questions. Mark OK, issue, or not relevant, and write a note where something needs fixing."
+          ? "Gå en runde med klare ja/nej-spørgsmål. Vælg fag for en passende skabelon, eller skift skabelon manuelt. Markér OK, afvigelse eller ikke relevant."
+          : "Walk through clear yes/no questions. Pick a trade for a matching template, or switch templates manually. Mark OK, issue, or not relevant."
       }
     >
+      <TradePicker tradeId={tradeId} onChange={onTradeChange} />
+      <TradeSummary trade={trade} />
+      {hints.length > 0 ? (
+        <p className="text-sm text-muted">
+          {da ? "Ekstra fokus:" : "Extra focus:"} {hints.join(" · ")}
+        </p>
+      ) : null}
+
       <Panel>
         <PanelHeader
           title={da ? "Runde" : "Walk"}

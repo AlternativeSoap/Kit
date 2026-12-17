@@ -59,7 +59,6 @@ const QTY_HEADERS = new Set([
   "antal",
   "qty.",
   "stk",
-  "amount",
   "volume",
   "volumen",
 ]);
@@ -77,6 +76,7 @@ const VALUE_HEADERS = new Set([
   "vaerdi",
   "total",
   "belob",
+  "amount",
   "amountvalue",
 ]);
 
@@ -328,13 +328,30 @@ export function parseAbcPaste(text: string): ParsedAbcSheet {
     const cells = splitLine(lines[i]);
     if (cells.every((c) => !c.trim())) continue;
     const name = (cells[itemIdx] ?? `Item ${items.length + 1}`).trim();
-    if (valueIdx >= 0 && (qtyIdx < 0 || priceIdx < 0)) {
+    // Value-only paste: no qty/price columns.
+    if (valueIdx >= 0 && qtyIdx < 0 && priceIdx < 0) {
       const value = parseNumberCell(cells[valueIdx] ?? "");
       if (value === undefined || value < 0) {
         warnings.push(`Row ${i + 1}: invalid value`);
         continue;
       }
       items.push({ item: name, quantity: 1, unitPrice: value });
+      continue;
+    }
+    // Qty + extended value (no unit price): derive unit price.
+    if (valueIdx >= 0 && qtyIdx >= 0 && priceIdx < 0) {
+      const qty = parseNumberCell(cells[qtyIdx] ?? "");
+      const value = parseNumberCell(cells[valueIdx] ?? "");
+      if (
+        qty === undefined ||
+        value === undefined ||
+        qty <= 0 ||
+        value < 0
+      ) {
+        warnings.push(`Row ${i + 1}: invalid quantity/value`);
+        continue;
+      }
+      items.push({ item: name, quantity: qty, unitPrice: value / qty });
       continue;
     }
     const qty = parseNumberCell(cells[qtyIdx] ?? "");

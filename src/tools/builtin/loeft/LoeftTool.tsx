@@ -19,6 +19,7 @@ import {
   ToolShell,
   type Tone,
 } from "../_amo/ui";
+import { TradePicker, TradeSummary, useAmoTrade } from "../_amo/TradePicker";
 import {
   assessLift,
   levelLabel,
@@ -28,6 +29,7 @@ import {
   type LiftHeight,
   type LiftLevel,
   type LiftPosture,
+  type LiftReach,
 } from "./calc";
 
 function toneFor(level: LiftLevel): Tone {
@@ -40,15 +42,17 @@ function toneFor(level: LiftLevel): Tone {
 export function LoeftTool() {
   const { locale } = useLanguage();
   const da = locale === "da";
+  const { tradeId, trade, setTrade } = useAmoTrade();
 
   const [weightKg, setWeightKg] = useState("18");
   const [frequency, setFrequency] = useState<LiftFrequency>("often");
   const [posture, setPosture] = useState<LiftPosture>("bent");
   const [height, setHeight] = useState<LiftHeight>("floor");
   const [grip, setGrip] = useState<LiftGrip>("poor");
+  const [reach, setReach] = useState<LiftReach>("forearm");
   const [distanceM, setDistanceM] = useState("4");
   const [twoPerson, setTwoPerson] = useState(false);
-  const [aidsAvailable, setAidsAvailable] = useState(false);
+  const [aidsUsed, setAidsUsed] = useState(false);
 
   const result = useMemo(() => {
     const w = Number(weightKg.replace(",", "."));
@@ -60,9 +64,10 @@ export function LoeftTool() {
         posture,
         height,
         grip,
+        reach,
         distanceM: d,
         twoPerson,
-        aidsAvailable,
+        aidsUsed,
       },
       da,
     );
@@ -72,9 +77,10 @@ export function LoeftTool() {
     posture,
     height,
     grip,
+    reach,
     distanceM,
     twoPerson,
-    aidsAvailable,
+    aidsUsed,
     da,
   ]);
 
@@ -89,9 +95,10 @@ export function LoeftTool() {
         posture,
         height,
         grip,
+        reach,
         distanceM: d,
         twoPerson,
-        aidsAvailable,
+        aidsUsed,
       },
       result,
       da,
@@ -103,9 +110,10 @@ export function LoeftTool() {
     posture,
     height,
     grip,
+    reach,
     distanceM,
     twoPerson,
-    aidsAvailable,
+    aidsUsed,
     da,
   ]);
 
@@ -113,10 +121,12 @@ export function LoeftTool() {
     <ToolShell
       intro={
         da
-          ? "Svar på et par spørgsmål om løftet. Du får en score og konkrete råd. Det er til samtale, ikke en erstatning for Arbejdstilsynets vejledning."
-          : "Answer a few questions about the lift. You get a score and concrete advice. It is for discussion, not a replacement for official guidance."
+          ? "Svar på spørgsmål om vægt, rækkeafstand og stilling. Du får en score til samtale. Det erstatter ikke Arbejdstilsynets vejledning."
+          : "Answer questions about weight, reach, and posture. You get a score for discussion. It does not replace official guidance."
       }
     >
+      <TradePicker tradeId={tradeId} onChange={setTrade} />
+      <TradeSummary trade={trade} />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
         <Panel>
           <PanelHeader title={da ? "Løftet" : "The lift"} />
@@ -136,6 +146,25 @@ export function LoeftTool() {
               />
             </Field>
           </div>
+
+          <Field
+            label={da ? "Rækkeafstand" : "Reach"}
+            hint={
+              da
+                ? "Hvor langt fra kroppen er byrden, når du løfter?"
+                : "How far from the body is the load when you lift?"
+            }
+          >
+            <Segmented
+              value={reach}
+              onChange={setReach}
+              options={[
+                { id: "close", label: da ? "Tæt" : "Close" },
+                { id: "forearm", label: da ? "Underarm" : "Forearm" },
+                { id: "far", label: da ? "¾ arm" : "¾ arm" },
+              ]}
+            />
+          </Field>
 
           <Field label={da ? "Hyppighed" : "Frequency"}>
             <Segmented
@@ -185,7 +214,14 @@ export function LoeftTool() {
           </Field>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label={da ? "To personer" : "Two people"}>
+            <Field
+              label={da ? "To personer" : "Two people"}
+              hint={
+                da
+                  ? "Giver ikke point-rabat. Flere personer erstatter ikke hjælpemidler."
+                  : "Gives no score credit. More people do not replace aids."
+              }
+            >
               <KitSelect
                 value={twoPerson ? "yes" : "no"}
                 onChange={(e) => setTwoPerson(e.target.value === "yes")}
@@ -194,10 +230,17 @@ export function LoeftTool() {
                 <option value="yes">{da ? "Ja" : "Yes"}</option>
               </KitSelect>
             </Field>
-            <Field label={da ? "Hjælpemidler" : "Aids"}>
+            <Field
+              label={da ? "Hjælpemiddel bruges" : "Aid is used"}
+              hint={
+                da
+                  ? "Kun hvis I faktisk bruger et egnet hjælpemiddel til dette løft."
+                  : "Only if you actually use a suitable aid for this lift."
+              }
+            >
               <KitSelect
-                value={aidsAvailable ? "yes" : "no"}
-                onChange={(e) => setAidsAvailable(e.target.value === "yes")}
+                value={aidsUsed ? "yes" : "no"}
+                onChange={(e) => setAidsUsed(e.target.value === "yes")}
               >
                 <option value="no">{da ? "Nej" : "No"}</option>
                 <option value="yes">{da ? "Ja" : "Yes"}</option>
@@ -239,9 +282,7 @@ export function LoeftTool() {
           {result ? (
             <>
               <Panel>
-                <PanelHeader
-                  title={da ? "Hvad trækker op?" : "What adds points?"}
-                />
+                <PanelHeader title={da ? "Faktorer" : "Factors"} />
                 <ul className="space-y-2">
                   {result.factors.map((f) => (
                     <li

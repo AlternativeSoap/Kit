@@ -46,6 +46,8 @@ type SuggestPanelProps = {
   /** Typed-prefix chips shown inside the panel (never in header flow). */
   suggestions?: QuerySuggestion[];
   onPickSuggestion?: (query: string) => void;
+  /** True while deferred search is catching up to the input. */
+  pending?: boolean;
 };
 
 export function SuggestPanel({
@@ -58,6 +60,7 @@ export function SuggestPanel({
   onHover,
   onRemoveRecent,
   answer = null,
+  pending = false,
   contentHits = [],
   onSelectContent,
   copyState = "idle",
@@ -114,11 +117,14 @@ export function SuggestPanel({
       ref={panelRef}
       id="kit-suggest"
       role="listbox"
-      className={`kit-scrollbar kit-suggest-enter overflow-y-auto overscroll-contain touch-pan-y border border-border bg-surface shadow-suggest ${
+      className={`kit-scrollbar kit-suggest-enter overflow-y-auto overscroll-contain touch-pan-y border border-border bg-surface shadow-suggest transition-opacity duration-150 ${
+        pending ? "opacity-70" : "opacity-100"
+      } ${
         compact
           ? "fixed inset-x-2 z-[var(--kit-overlay-panel-z)] max-h-[var(--kit-search-panel-max-h)] rounded-[14px] max-sm:top-[var(--kit-search-panel-top)] sm:absolute sm:inset-x-0 sm:top-[calc(100%+8px)] sm:z-50 sm:max-h-[min(22rem,calc(100dvh-8rem))] sm:rounded-[12px]"
           : "absolute left-0 right-0 top-[calc(100%+8px)] z-50 max-h-[min(22rem,calc(100dvh-8rem))] rounded-[12px] max-sm:z-[var(--kit-overlay-panel-z)] max-sm:max-h-[min(70dvh,calc(100dvh-9rem-var(--kit-keyboard-inset)-var(--kit-safe-bottom)))]"
       }`}
+      aria-busy={pending || undefined}
     >
       {suggestions.length > 0 ? (
         <div className="border-b border-border px-3 py-2">

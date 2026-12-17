@@ -74,9 +74,11 @@ export function BraendstofTool({ prefill }: { prefill?: ToolPrefill }) {
   };
 
   const result = useMemo(() => {
+    if (!distance.trim() || !consumption.trim() || !price.trim()) return null;
     const km = Number(distance.replace(",", "."));
     const per100 = Number(consumption.replace(",", "."));
     const kr = Number(price.replace(",", "."));
+    if (!(km > 0) || !(per100 > 0) || !(kr >= 0)) return null;
     return calculateBraendstof(km, per100, kr);
   }, [consumption, distance, price]);
 

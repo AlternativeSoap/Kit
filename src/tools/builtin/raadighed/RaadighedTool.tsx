@@ -272,8 +272,8 @@ export function RaadighedTool({ prefill }: { prefill?: ToolPrefill }) {
           <div className="space-y-3 py-8">
             <p className="text-sm text-muted">
               {da
-                ? "Udfyld indkomst og lånedata for at estimere rådighed."
-                : "Enter income and loan details to estimate affordability."}
+                ? "Udfyld indkomst og lånedata for et DTI-skøn. Det er ikke bankernes rådighedsbeløb."
+                : "Enter income and loan details for a DTI estimate. This is not a bank residual-cash check."}
             </p>
             <p className="text-xs text-muted">
               {da

@@ -114,15 +114,19 @@ export function LonTool({ prefill }: { prefill?: ToolPrefill }) {
 
   const result = useMemo(() => {
     const parse = (value: string) => {
+      if (!value.trim()) return undefined;
       const n = Number(value.replace(",", "."));
       return Number.isFinite(n) ? n : undefined;
     };
+
+    const trek = parse(trekprocent);
+    if (trek === undefined) return null;
 
     return calculateLon({
       mode,
       bruttoMonthly: parse(bruttoMonthly),
       bruttoHourly: parse(bruttoHourly),
-      trekprocent: parse(trekprocent) ?? 0,
+      trekprocent: trek,
       hoursPerWeek: parse(hoursPerWeek),
       monthlyDeduction: parse(monthlyDeduction),
       pensionPercent: parse(pensionPercent),

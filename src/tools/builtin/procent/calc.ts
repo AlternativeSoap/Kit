@@ -7,7 +7,7 @@ export function percentOf(percent: number, base: number): number | null {
 
 export function percentChange(from: number, to: number): number | null {
   if (![from, to].every(Number.isFinite) || from === 0) return null;
-  return ((to - from) / Math.abs(from)) * 100;
+  return ((to - from) / from) * 100;
 }
 
 export function percentShare(part: number, whole: number): number | null {

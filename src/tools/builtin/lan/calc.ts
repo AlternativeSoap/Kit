@@ -46,11 +46,12 @@ export function termMonthsFromYearsAndExtra(
   years: number,
   extraMonths: number,
 ): number | null {
-  if (!Number.isFinite(years) || years < 0) return null;
+  if (!Number.isFinite(years) || years < 0 || !Number.isInteger(years)) {
+    return null;
+  }
   if (!Number.isInteger(extraMonths) || extraMonths < 0 || extraMonths > 11) {
     return null;
   }
-  const wholeYears = Math.floor(years);
-  const months = wholeYears * 12 + extraMonths;
+  const months = years * 12 + extraMonths;
   return months >= 1 ? months : null;
 }

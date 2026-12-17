@@ -1,6 +1,8 @@
-export const DEFAULT_RATE_PER_KM = 3.79;
+/** SKAT tax-free mileage rates for calendar year 2026 (car/motorcycle). */
+export const DEFAULT_RATE_PER_KM = 3.94;
 export const DEFAULT_THRESHOLD_KM = 20_000;
-export const DEFAULT_LOW_RATE_PER_KM = 2.23;
+export const DEFAULT_LOW_RATE_PER_KM = 2.28;
+export const MILEAGE_RATES_YEAR = 2026;
 
 export type KilometerpengeMode = "simple" | "threshold";
 

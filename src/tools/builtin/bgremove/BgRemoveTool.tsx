@@ -9,20 +9,12 @@ import {
   primaryBtnClass,
   secondaryBtnClass,
 } from "@/components/tools/ui";
-import { CdnLoadError, importFromUrl } from "@/lib/cdnImport";
 import { useDictionary } from "@/i18n/LanguageProvider";
-import { downloadBlob, formatBytes, loadImageFromFile } from "../media/canvas";
+import { downloadBlob, formatBytes } from "../media/canvas";
 import { ProgressBar } from "../media/ProgressBar";
+import { CdnLoadError, runSubjectRemoval } from "../media/subjectMask";
 
 type PreviewBg = "checker" | "white" | "black";
-
-const PACKAGE = "@imgly/background-removal@1.7.0";
-const PACKAGE_ESM = `https://cdn.jsdelivr.net/npm/${PACKAGE}/+esm`;
-const PUBLIC_PATH =
-  "https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/";
-
-/** Start large, then retry smaller if the model runs out of memory. */
-const MAX_EDGES = [2048, 1600, 1280, 1024] as const;
 
 const BG_STYLES: Record<PreviewBg, CSSProperties> = {
   checker: {
@@ -35,72 +27,6 @@ const BG_STYLES: Record<PreviewBg, CSSProperties> = {
   white: { backgroundColor: "#ffffff" },
   black: { backgroundColor: "#000000" },
 };
-
-type RemoveConfig = {
-  publicPath?: string;
-  model?: "isnet" | "isnet_fp16" | "isnet_quint8";
-  device?: "cpu" | "gpu";
-  proxyToWorker?: boolean;
-  debug?: boolean;
-  progress?: (key: string, current: number, total: number) => void;
-  output?: {
-    format?: "image/png" | "image/jpeg" | "image/webp";
-    quality?: number;
-    type?: "foreground" | "background" | "mask";
-  };
-};
-
-type RemoveModule = {
-  default?: (
-    image: Blob | File | ImageData | ImageBitmap,
-    config?: RemoveConfig,
-  ) => Promise<Blob>;
-  removeBackground?: (
-    image: Blob | File | ImageData | ImageBitmap,
-    config?: RemoveConfig,
-  ) => Promise<Blob>;
-};
-
-async function loadRemoveBackground(): Promise<
-  NonNullable<RemoveModule["removeBackground"]>
-> {
-  const mod = await importFromUrl<RemoveModule>(PACKAGE_ESM);
-  const fn = mod.removeBackground ?? mod.default;
-  if (!fn) throw new Error("Background remover export missing");
-  return fn;
-}
-
-/** Downscale so the model stays within browser memory limits. */
-async function prepareImageBlob(
-  file: File,
-  maxEdge: number,
-): Promise<{ blob: Blob; scaled: boolean; width: number; height: number }> {
-  const { img, objectUrl } = await loadImageFromFile(file);
-  try {
-    const w = img.naturalWidth || img.width;
-    const h = img.naturalHeight || img.height;
-    const scale = Math.min(1, maxEdge / Math.max(w, h));
-    const tw = Math.max(1, Math.round(w * scale));
-    const th = Math.max(1, Math.round(h * scale));
-    const canvas = document.createElement("canvas");
-    canvas.width = tw;
-    canvas.height = th;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("Canvas not available");
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(img, 0, 0, tw, th);
-    const blob = await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob(
-        (b) => (b ? resolve(b) : reject(new Error("Encode failed"))),
-        "image/png",
-      );
-    });
-    return { blob, scaled: scale < 0.999, width: tw, height: th };
-  } finally {
-    URL.revokeObjectURL(objectUrl);
-  }
-}
 
 export function BgRemoveTool() {
   const dictionary = useDictionary();
@@ -121,9 +47,6 @@ export function BgRemoveTool() {
   const previewRef = useRef<string | null>(null);
   const resultRef = useRef<string | null>(null);
   const runIdRef = useRef(0);
-  const removeFnRef = useRef<Awaited<
-    ReturnType<typeof loadRemoveBackground>
-  > | null>(null);
 
   function releaseUrls() {
     if (previewRef.current) URL.revokeObjectURL(previewRef.current);
@@ -178,78 +101,41 @@ export function BgRemoveTool() {
     setProgress(4);
     setStatus(t.loadingModel);
     try {
-      if (!removeFnRef.current) {
-        removeFnRef.current = await loadRemoveBackground();
-      }
-      if (stale()) return;
-      const removeBackground = removeFnRef.current;
-
-      let lastError: unknown = null;
-      for (let i = 0; i < MAX_EDGES.length; i++) {
-        if (stale()) return;
-        const maxEdge = MAX_EDGES[i]!;
-        setStatus(
-          i === 0 ? t.preparing : t.retrySmaller.replace("{px}", String(maxEdge)),
-        );
-        setProgress(8 + i * 8);
-
-        let prepared: Awaited<ReturnType<typeof prepareImageBlob>>;
-        try {
-          prepared = await prepareImageBlob(file, maxEdge);
-        } catch (err) {
-          lastError = err;
-          continue;
-        }
-        if (stale()) return;
-
-        try {
-          setStatus(t.working);
-          const blob = await removeBackground(prepared.blob, {
-            publicPath: PUBLIC_PATH,
-            model: "isnet_quint8",
-            device: "cpu",
-            proxyToWorker: true,
-            output: { format: "image/png", type: "foreground" },
-            progress: (key, current, total) => {
-              if (stale()) return;
-              const ratio = total > 0 ? current / total : 0;
-              const downloading = /download|fetch|wasm|model|ort/i.test(key);
-              setStatus(downloading ? t.loadingModel : t.working);
-              setProgress(Math.min(96, 20 + Math.round(ratio * 76)));
-            },
-          });
-          if (stale()) return;
-
-          if (resultRef.current) URL.revokeObjectURL(resultRef.current);
-          const url = URL.createObjectURL(blob);
-          resultRef.current = url;
-          setResultBlob(blob);
-          setResultUrl(url);
-          setProgress(100);
-          setStatus(null);
-          const scaleNote = prepared.scaled
-            ? ` · ${prepared.width}×${prepared.height}`
-            : "";
-          setInfo(
-            `${formatBytes(file.size)} → ${formatBytes(blob.size)}${scaleNote}`,
+      const result = await runSubjectRemoval({
+        file,
+        outputType: "foreground",
+        isStale: stale,
+        onProgress: (p, downloading) => {
+          setStatus(downloading ? t.loadingModel : t.working);
+          setProgress(p);
+        },
+        onStatusEdge: (maxEdge, attempt) => {
+          setStatus(
+            attempt === 0
+              ? t.preparing
+              : t.retrySmaller.replace("{px}", String(maxEdge)),
           );
-          return;
-        } catch (err) {
-          lastError = err;
-          // Try the next smaller size.
-        }
-      }
-
+          setProgress(8 + attempt * 8);
+        },
+      });
       if (stale()) return;
-      if (lastError instanceof CdnLoadError) {
-        setError(t.cdnError);
-      } else {
-        setError(t.processError);
-      }
-      setProgress(0);
+
+      if (resultRef.current) URL.revokeObjectURL(resultRef.current);
+      const url = URL.createObjectURL(result.blob);
+      resultRef.current = url;
+      setResultBlob(result.blob);
+      setResultUrl(url);
+      setProgress(100);
       setStatus(null);
+      const scaleNote = result.scaled
+        ? ` · ${result.width}×${result.height}`
+        : "";
+      setInfo(
+        `${formatBytes(file.size)} → ${formatBytes(result.blob.size)}${scaleNote}`,
+      );
     } catch (err) {
       if (stale()) return;
+      if (err instanceof Error && err.message === "cancelled") return;
       setError(err instanceof CdnLoadError ? t.cdnError : t.processError);
       setProgress(0);
       setStatus(null);
@@ -264,7 +150,10 @@ export function BgRemoveTool() {
     releaseUrls();
     setSourceFile(null);
     if (!file) return;
-    if (!file.type.startsWith("image/") && !/\.(heic|heif|avif|webp|png|jpe?g|gif|bmp)$/i.test(file.name)) {
+    if (
+      !file.type.startsWith("image/") &&
+      !/\.(heic|heif|avif|webp|png|jpe?g|gif|bmp)$/i.test(file.name)
+    ) {
       setError(t.invalidImage);
       return;
     }

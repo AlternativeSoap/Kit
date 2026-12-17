@@ -128,11 +128,19 @@ export function SecretsantaTool({ prefill }: { prefill?: ToolPrefill }) {
                   {da ? "deltagere" : "people"}
                 </p>
               </div>
-              <CopyButton
-                value={listText}
-                label={copyLabel}
-                copiedLabel={copiedLabel}
-              />
+              {!hidden ? (
+                <CopyButton
+                  value={listText}
+                  label={copyLabel}
+                  copiedLabel={copiedLabel}
+                />
+              ) : (
+                <p className="max-w-[10rem] text-right text-xs text-muted">
+                  {da
+                    ? "Vis navne for at kopiere parrene."
+                    : "Reveal names to copy the pairs."}
+                </p>
+              )}
             </div>
             <ul className="space-y-2 border-t border-border py-3 text-sm">
               {result.assignments.map((a) => (

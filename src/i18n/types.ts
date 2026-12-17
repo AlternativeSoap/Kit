@@ -244,6 +244,11 @@ export type Dictionary = {
     scopeSites: string;
     scopeAll: string;
     scopeLabel: string;
+    categoryLabel: string;
+    categoryAll: string;
+    categories: {
+      spil: string;
+    };
     open: string;
     openHint: string;
     emptyFilter: string;

@@ -194,6 +194,25 @@ const DiceTool = lazyPrefill(() =>
 const CoinFlipTool = lazyPlain(() =>
   import("./coinflip/CoinFlipTool").then((m) => ({ default: m.CoinFlipTool })),
 );
+const SnakeTool = lazyPlain(() =>
+  import("./snake/SnakeTool").then((m) => ({ default: m.SnakeTool })),
+);
+const RunAvoidTool = lazyPlain(() =>
+  import("./runavoid/RunAvoidTool").then((m) => ({
+    default: m.RunAvoidTool,
+  })),
+);
+const DopaminTool = lazyPlain(() =>
+  import("./dopamin/DopaminTool").then((m) => ({ default: m.DopaminTool })),
+);
+const PuzzlesTool = dynamic(
+  () => import("./puzzles/PuzzlesTool").then((m) => ({ default: m.PuzzlesTool })),
+  { loading: ToolLoading },
+) as ComponentType<{ initial?: string }>;
+const ArcadeTool = dynamic(
+  () => import("./arcade/ArcadeTool").then((m) => ({ default: m.ArcadeTool })),
+  { loading: ToolLoading },
+) as ComponentType<{ initial?: string }>;
 const BoxfitTool = lazyPlain(() =>
   import("./boxfit/BoxfitTool").then((m) => ({ default: m.BoxfitTool })),
 );
@@ -388,8 +407,16 @@ const SkakTool = lazyPlain(() =>
 const DocToPdfTool = lazyPlain(() =>
   import("./doctopdf/DocToPdfTool").then((m) => ({ default: m.DocToPdfTool })),
 );
-const BgRemoveTool = lazyPlain(() =>
-  import("./bgremove/BgRemoveTool").then((m) => ({ default: m.BgRemoveTool })),
+const MemeTool = lazyPlain(() =>
+  import("./meme/MemeTool").then((m) => ({ default: m.MemeTool })),
+);
+const AtreglerTool = lazyPlain(() =>
+  import("./atregler/AtreglerTool").then((m) => ({ default: m.AtreglerTool })),
+);
+const OverenskomstTool = lazyPlain(() =>
+  import("./overenskomst/OverenskomstTool").then((m) => ({
+    default: m.OverenskomstTool,
+  })),
 );
 const GifMakerTool = lazyPlain(() =>
   import("./gifmaker/GifMakerTool").then((m) => ({ default: m.GifMakerTool })),
@@ -841,8 +868,9 @@ export function BuiltinToolView({
     case "inflation":
       return <InflationTool prefill={prefill} />;
     case "enhedspris":
-    case "unitpricebulk":
       return <EnhedsprisTool prefill={prefill} />;
+    case "unitpricebulk":
+      return <SimpleTool id="unitpricebulk" prefill={prefill} />;
     case "ugenummer":
       return <UgenummerTool prefill={prefill} />;
     case "aspect":
@@ -866,6 +894,8 @@ export function BuiltinToolView({
     case "imagerotate":
     case "annotate":
     case "exifstrip":
+    case "bgremove":
+    case "bgblur":
       return (
         <ImageSuiteTool
           initial={
@@ -881,7 +911,11 @@ export function BuiltinToolView({
                       ? "annotate"
                       : id === "exifstrip"
                         ? "exifstrip"
-                        : "compress"
+                        : id === "bgremove"
+                          ? "bgremove"
+                          : id === "bgblur"
+                            ? "bgblur"
+                            : "compress"
           }
         />
       );
@@ -916,6 +950,16 @@ export function BuiltinToolView({
       return <DiceTool prefill={prefill} />;
     case "coinflip":
       return <CoinFlipTool />;
+    case "snake":
+      return <SnakeTool />;
+    case "runavoid":
+      return <RunAvoidTool />;
+    case "dopamin":
+      return <DopaminTool />;
+    case "puzzles":
+      return <PuzzlesTool />;
+    case "arcade":
+      return <ArcadeTool />;
     case "boxfit":
       return <BoxfitTool />;
     case "currencyapprox":
@@ -998,8 +1042,8 @@ export function BuiltinToolView({
       return <TextTool prefill={prefill} />;
     case "doctopdf":
       return <DocToPdfTool />;
-    case "bgremove":
-      return <BgRemoveTool />;
+    case "meme":
+      return <MemeTool />;
     case "gifmaker":
       return <GifMakerTool />;
     case "csvexcel":
@@ -1111,6 +1155,10 @@ export function BuiltinToolView({
       return <AmodroftelseTool />;
     case "loeft":
       return <LoeftTool />;
+    case "atregler":
+      return <AtreglerTool />;
+    case "overenskomst":
+      return <OverenskomstTool />;
     // Overlaps: route weaker duplicates into stronger tools.
     case "csvjson":
       return <CsvExcelTool prefill={prefill} />;

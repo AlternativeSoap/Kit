@@ -50,9 +50,9 @@ export const AM_TERMS: readonly AmTerm[] = [
     meaningEn:
       "The cooperation between management and employee representatives on a safe and healthy workplace.",
     tipDa:
-      "AMO er stedet, hvor I aftaler, hvad der skal gøres, hvem der gør det, og hvornår I følger op.",
+      "AMO er typisk krav fra ca. 10 ansatte. Formen afhænger af størrelse. Fra ca. 35 ansatte bruges ofte arbejdsmiljøgrupper.",
     tipEn:
-      "AMO is where you agree what to do, who does it, and when you follow up.",
+      "An OHS organisation is typically required from about 10 employees. The form depends on size. From about 35 employees, health and safety groups are often used.",
   },
   {
     id: "apv",
@@ -64,9 +64,9 @@ export const AM_TERMS: readonly AmTerm[] = [
     meaningEn:
       "A clear way to find workplace problems, judge how serious they are, make a plan, and check that fixes work.",
     tipDa:
-      "APV skal opdateres, når noget vigtigt ændrer sig, og mindst hvert tredje år. Arbejdsgiveren skal sørge for, at den findes.",
+      "Afdækningen skal gentages ved væsentlige ændringer og mindst hvert tredje år. Sygefravær skal indgå i vurderingen. Det er arbejdsgiverens pligt at sørge for, at APV findes.",
     tipEn:
-      "Update the APV when something important changes, and at least every three years. The employer must make sure it exists.",
+      "The survey must be repeated when work changes in an important way, and at least every three years. Sickness absence must be part of the assessment. The employer must make sure an APV exists.",
   },
   {
     id: "at",
@@ -88,13 +88,13 @@ export const AM_TERMS: readonly AmTerm[] = [
     nameDa: "Arbejdsmiljøgruppe",
     nameEn: "Health and safety group",
     meaningDa:
-      "Den lokale gruppe tæt på arbejdet. Den består typisk af en arbejdsleder og en AMR.",
+      "Den lokale gruppe tæt på arbejdet i virksomheder med to-niveau-AMO (typisk fra ca. 35 ansatte). Den består ofte af en arbejdsleder og en AMR.",
     meaningEn:
-      "The local group close to the work. It usually includes a supervisor and a health and safety representative.",
+      "The local group close to the work in workplaces with a two-level OHS model (often from about 35 employees). It often includes a supervisor and a representative.",
     tipDa:
-      "Brug gruppen til konkrete problemer i hverdagen: løft, truck, rod, støj og tidspres.",
+      "Brug gruppen til konkrete problemer i hverdagen: løft, truck, rod, støj og tidspres. Mindre virksomheder har ofte AMO uden særskilte grupper.",
     tipEn:
-      "Use the group for everyday problems: lifting, forklifts, clutter, noise, and time pressure.",
+      "Use the group for everyday problems: lifting, forklifts, clutter, noise, and time pressure. Smaller workplaces often have an OHS organisation without separate groups.",
   },
   {
     id: "amu",
@@ -106,9 +106,9 @@ export const AM_TERMS: readonly AmTerm[] = [
     meaningEn:
       "Continuing education for the labour market. It is different from the mandatory health and safety course.",
     tipDa:
-      "Forveksl ikke AMU med AMR-kurset. AMR og arbejdsledere skal have arbejdsmiljøuddannelsen.",
+      "Forveksl ikke AMU med AMR-kurset. AMO-medlemmer (AMR og udpegede ledere) skal typisk have arbejdsmiljøuddannelsen inden for 3 måneder.",
     tipEn:
-      "Do not confuse AMU with the representative course. Representatives and supervisors need the health and safety training.",
+      "Do not confuse AMU with the representative course. OHS organisation members (representatives and appointed supervisors) normally need the health and safety course within 3 months.",
   },
   {
     id: "naerved",

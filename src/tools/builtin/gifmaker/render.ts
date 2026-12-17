@@ -23,7 +23,12 @@ export function drawFitted(
   fit: FitMode,
   background: string,
 ) {
-  ctx.fillStyle = background;
+  const bg =
+    /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(background.trim()) ||
+    /^rgba?\(/i.test(background.trim())
+      ? background.trim()
+      : "#ffffff";
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, dw, dh);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";

@@ -14,60 +14,93 @@ export type DiscussMeta = {
   workplace: string;
 };
 
+/**
+ * Agenda for the yearly health and safety discussion.
+ * First items mirror the statutory minimum topics; later items are practical prompts.
+ */
 export const DISCUSS_AGENDA: ReadonlyArray<
   Omit<DiscussItem, "done" | "notes">
 > = [
   {
     id: "d1",
-    titleDa: "Hvordan er arbejdsmiljøarbejdet gået det seneste år?",
-    titleEn: "How has health and safety work gone over the past year?",
-    hintDa: "Hvad lykkedes, og hvad haltede?",
-    hintEn: "What worked, and what struggled?",
+    titleDa: "Hvordan skal samarbejdet om arbejdsmiljø køre næste år?",
+    titleEn: "How will health and safety cooperation run next year?",
+    hintDa:
+      "Form, mødefrekvens, roller og hvordan I følger op. Gælder også hvis I ikke har AMO.",
+    hintEn:
+      "Form, meeting frequency, roles, and follow-up. Also applies if you have no OHS organisation.",
   },
   {
     id: "d2",
+    titleDa: "Blev sidste års mål nået?",
+    titleEn: "Were last year’s goals met?",
+    hintDa: "Hvad lykkedes, hvad haltede, og hvad skal justeres?",
+    hintEn: "What worked, what struggled, and what should change?",
+  },
+  {
+    id: "d3",
+    titleDa: "Har virksomheden de nødvendige kompetencer?",
+    titleEn: "Does the workplace have the needed skills?",
+    hintDa:
+      "Viden om risiko, lovkrav og praktiske løsninger. Hvor mangler I hjælp?",
+    hintEn:
+      "Knowledge of risk, legal requirements, and practical fixes. Where do you need help?",
+  },
+  {
+    id: "d4",
+    titleDa: "Supplerende uddannelse (hvis I har AMO)",
+    titleEn: "Supplementary training (if you have an OHS organisation)",
+    hintDa:
+      "Har AMR og udpegede ledere brug for mere end den lovpligtige arbejdsmiljøuddannelse?",
+    hintEn:
+      "Do representatives and appointed supervisors need more than the mandatory OHS course?",
+  },
+  {
+    id: "d5",
+    titleDa: "Skriftlig dokumentation for drøftelsen",
+    titleEn: "Written record that the discussion took place",
+    hintDa:
+      "Dato, deltagere og hovedaftaler. Kopiér referatet nedenunder når I er færdige.",
+    hintEn:
+      "Date, participants, and main agreements. Copy the record below when you finish.",
+  },
+  {
+    id: "d6",
     titleDa: "Hvor står APV og handlingsplanerne?",
     titleEn: "Where do the APV and action plans stand?",
     hintDa: "Hvad er åbent, hvem har ansvaret, og hvilke frister er overskredet?",
     hintEn: "What is open, who owns it, and which deadlines are overdue?",
   },
   {
-    id: "d3",
+    id: "d7",
     titleDa: "Ulykker og nærved-ulykker",
     titleEn: "Accidents and near misses",
     hintDa: "Hvad siger tallene, og hvad fortæller kollegerne?",
     hintEn: "What do the numbers say, and what do colleagues report?",
   },
   {
-    id: "d4",
+    id: "d8",
     titleDa: "Kroppen i arbejdet: løft, stillinger, støj og truck",
     titleEn: "The body at work: lifting, postures, noise, and forklifts",
     hintDa: "Hvor slides folk mest i hverdagen?",
     hintEn: "Where do people strain most in daily work?",
   },
   {
-    id: "d5",
+    id: "d9",
     titleDa: "Psykisk arbejdsmiljø",
     titleEn: "Mental working environment",
     hintDa: "Tidspres, kommunikation, konflikter og indflydelse.",
     hintEn: "Time pressure, communication, conflicts, and influence.",
   },
   {
-    id: "d6",
+    id: "d10",
     titleDa: "Kemikalier og værnemidler",
     titleEn: "Chemicals and protective equipment",
     hintDa: "Er datablade, opbevaring og brug i orden?",
     hintEn: "Are data sheets, storage, and use in order?",
   },
   {
-    id: "d7",
-    titleDa: "Virker AMO i praksis?",
-    titleEn: "Does the health and safety organisation work in practice?",
-    hintDa: "Møder, tid til hvervet, uddannelse og klare roller.",
-    hintEn: "Meetings, time for the role, training, and clear roles.",
-  },
-  {
-    id: "d8",
+    id: "d11",
     titleDa: "Hvad prioriterer I næste år?",
     titleEn: "What do you prioritise next year?",
     hintDa: "Sæt få, konkrete mål med ansvar og opfølgning.",

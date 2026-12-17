@@ -3,6 +3,10 @@ import { getToolCopy } from "@/i18n/tools";
 import { curatedSuggestions, getToolById, kitTools, tools } from "@/tools/registry";
 import type { ToolDefinition } from "@/tools/types";
 import { extractConstraints, type SearchConstraints } from "./search/constraints";
+import {
+  candidateIdsForQuery,
+  toolsForCandidateIds,
+} from "./search/indexCatalog";
 import { normalize } from "./search/normalize";
 import {
   parseOperators,
@@ -375,10 +379,24 @@ export function searchTools(
 
   const excluded = new Set(options.excluded ?? []);
   const hits: SearchHit[] = [];
-  for (const tool of tools) {
+  const candidates = toolsForCandidateIds(
+    candidateIdsForQuery(parsed.matchQuery),
+  );
+  for (const tool of candidates) {
     if (excluded.has(tool.id)) continue;
     const hit = scoreTool(parsed, tool, dictionary, options.usage);
     if (hit) hits.push(hit);
+  }
+
+  // Index under-recall safety: if we found almost nothing, rescan the full
+  // catalog once (typos / description-only hits).
+  if (hits.length < 3 && candidates.length < tools.length) {
+    const seen = new Set(hits.map((h) => h.tool.id));
+    for (const tool of tools) {
+      if (excluded.has(tool.id) || seen.has(tool.id)) continue;
+      const hit = scoreTool(parsed, tool, dictionary, options.usage);
+      if (hit) hits.push(hit);
+    }
   }
 
   return hits.sort(

@@ -548,7 +548,7 @@ export const EXTRA_SIMPLE_TOOL_DEFS: SimpleToolDef[] = [
         months += 1;
         const interest = balance * r;
         const principal = Math.min(payment - interest, balance);
-        if (principal <= 0 && interest > payment) {
+        if (principal <= 0) {
           return [
             {
               labelEn: "Error",
@@ -1248,8 +1248,8 @@ export const EXTRA_SIMPLE_TOOL_DEFS: SimpleToolDef[] = [
     descriptionEn: "Flip a fair 3D coin in the browser.",
     descriptionDa: "Kast en fair 3D-mønt i browseren.",
     aliases: ["coin", "coin flip", "plat eller krone", "møntkast"],
-    intents: ["random", "coin"],
-    tags: ["everyday", "random"],
+    intents: ["random", "coin", "game"],
+    tags: ["everyday", "random", "spil"],
     popularity: 90,
     fields: [],
     compute: () => null,
@@ -2455,3 +2455,1505 @@ export const EXTRA_SIMPLE_TOOL_DEFS: SimpleToolDef[] = [
     },
   },
 ];
+
+function randomInt(min: number, max: number): number {
+  const span = max - min + 1;
+  if (span <= 0) return min;
+  const buf = new Uint32Array(1);
+  const maxUnbiased = Math.floor(0x100000000 / span) * span;
+  let x = 0;
+  do {
+    crypto.getRandomValues(buf);
+    x = buf[0]!;
+  } while (x >= maxUnbiased);
+  return min + (x % span);
+}
+
+function pickOne<T>(items: readonly T[]): T {
+  return items[randomInt(0, items.length - 1)]!;
+}
+
+/** Approximate solar noon offset and day length for mid-latitudes (teaching aid). */
+function approxSunTimes(dayOfYear: number, latDeg: number) {
+  const lat = (latDeg * Math.PI) / 180;
+  const decl =
+    ((23.44 * Math.PI) / 180) *
+    Math.sin(((2 * Math.PI) / 365) * (dayOfYear - 81));
+  const cosH = -Math.tan(lat) * Math.tan(decl);
+  const clamped = Math.min(1, Math.max(-1, cosH));
+  const hourAngle = Math.acos(clamped);
+  const dayHours = (2 * hourAngle * 12) / Math.PI;
+  const sunrise = 12 - dayHours / 2;
+  const sunset = 12 + dayHours / 2;
+  return { dayHours, sunrise, sunset };
+}
+
+function formatClock(hours: number): string {
+  const h = Math.floor(hours);
+  const m = Math.round((hours - h) * 60);
+  const hh = String((h + 24) % 24).padStart(2, "0");
+  const mm = String(((m % 60) + 60) % 60).padStart(2, "0");
+  return `${hh}:${mm}`;
+}
+
+const COMPLIMENTS_DA = [
+  "Du får folk omkring dig til at føle sig trygge.",
+  "Din måde at forklare ting på er klar og tålmodig.",
+  "Du husker de små detaljer, andre glemmer.",
+  "Du har en rolig energi, der smitter.",
+  "Du er god til at finde en praktisk vej ud af rod.",
+  "Dit humør løfter rummet uden at fylde det.",
+  "Du lytter rigtigt, ikke kun for at svare.",
+  "Du gør svære opgaver mere overskuelige.",
+] as const;
+
+const COMPLIMENTS_EN = [
+  "You make people around you feel at ease.",
+  "You explain things clearly and patiently.",
+  "You notice the small details others miss.",
+  "Your calm energy is contagious.",
+  "You find practical ways out of messy situations.",
+  "Your mood lifts a room without taking it over.",
+  "You listen to understand, not just to reply.",
+  "You make hard tasks feel manageable.",
+] as const;
+
+const EXCUSES_DA = [
+  "Kalenderen og virkeligheden var uenige i morges.",
+  "Der var et uventet møde med en meget vigtig kaffemaskine.",
+  "Min cykel og jeg havde en filosofisk diskussion om ruter.",
+  "Jeg hjalp nogen, og tiden glemte at vente.",
+  "Notifikationerne holdt et hemmeligt møde uden mig.",
+  "Jeg var klar, men døren havde andre planer.",
+] as const;
+
+const EXCUSES_EN = [
+  "My calendar and reality disagreed this morning.",
+  "There was an unexpected meeting with a very important coffee machine.",
+  "My bike and I had a philosophical talk about routes.",
+  "I helped someone, and time forgot to wait.",
+  "My notifications held a secret meeting without me.",
+  "I was ready, but the door had other plans.",
+] as const;
+
+const EIGHTBALL_DA = [
+  "Ja, klart.",
+  "Nej, ikke nu.",
+  "Spørg igen senere.",
+  "Tegnene peger på ja.",
+  "Tvivlsomt.",
+  "Gør det, hvis det føles rigtigt.",
+  "Vent en dag.",
+  "Absolut.",
+  "Hellere ikke.",
+  "Sandsynligheden er god.",
+] as const;
+
+const EIGHTBALL_EN = [
+  "Yes, clearly.",
+  "No, not now.",
+  "Ask again later.",
+  "Signs point to yes.",
+  "Doubtful.",
+  "Do it if it feels right.",
+  "Wait a day.",
+  "Absolutely.",
+  "Better not.",
+  "The odds look good.",
+] as const;
+
+const DK_NAME_DAYS: Record<string, string> = {
+  "01-01": "Nytårsdag",
+  "01-06": "Helvig",
+  "01-07": "Knud",
+  "01-13": "Hilmar",
+  "01-17": "Anton",
+  "01-25": "Paul",
+  "02-05": "Agathe",
+  "02-14": "Valentinsdag",
+  "03-01": "Albin",
+  "03-12": "Gregor",
+  "03-19": "Josef",
+  "03-25": "Mariæ bebudelsesdag",
+  "04-01": "Hugbert",
+  "04-23": "Georg",
+  "05-01": "Valborg",
+  "05-15": "Sophie",
+  "06-01": "Nikomedes",
+  "06-11": "Barnabas",
+  "06-24": "Sankt Hans",
+  "07-02": "Maria",
+  "07-22": "Maria Magdalene",
+  "07-29": "Olav",
+  "08-10": "Lars",
+  "08-15": "Maria",
+  "08-24": "Bartholomæus",
+  "09-01": "Ægidius",
+  "09-21": "Matthæus",
+  "09-29": "Michael",
+  "10-04": "Frans",
+  "10-07": "Birgitte",
+  "10-23": "Søren",
+  "10-28": "Simon og Judas",
+  "11-01": "Allehelgensdag",
+  "11-11": "Martin",
+  "11-25": "Cathrine",
+  "11-30": "Andreas",
+  "12-06": "Nikolaj",
+  "12-13": "Lucia",
+  "12-24": "Adam og Eva",
+  "12-26": "Stefan",
+};
+
+const WAVE_20_TOOLS: SimpleToolDef[] = [
+  {
+    id: "co2rejse",
+    nameEn: "Trip CO₂ estimate",
+    nameDa: "CO₂ for rejse",
+    descriptionEn:
+      "Rough CO₂ for a trip by car, train, bus, or plane. Order-of-magnitude only.",
+    descriptionDa:
+      "Grov CO₂ for en tur med bil, tog, bus eller fly. Kun størrelsesorden.",
+    aliases: ["co2", "carbon", "co2rejse", "klimaaftryk rejse", "flight co2"],
+    intents: ["climate", "travel", "calculate"],
+    tags: ["climate", "travel", "everyday"],
+    popularity: 90,
+    fields: [
+      {
+        key: "km",
+        labelEn: "Distance (km)",
+        labelDa: "Distance (km)",
+        kind: "number",
+        defaultValue: "450",
+      },
+      {
+        key: "mode",
+        labelEn: "Mode",
+        labelDa: "Transport",
+        kind: "select",
+        defaultValue: "car",
+        options: [
+          { value: "car", labelEn: "Car (petrol/diesel mix)", labelDa: "Bil (blandet)" },
+          { value: "train", labelEn: "Train", labelDa: "Tog" },
+          { value: "bus", labelEn: "Bus", labelDa: "Bus" },
+          { value: "plane", labelEn: "Plane (short/medium)", labelDa: "Fly (kort/mellem)" },
+          { value: "bike", labelEn: "Bike / walk", labelDa: "Cykel / gang" },
+        ],
+      },
+      {
+        key: "people",
+        labelEn: "People in vehicle",
+        labelDa: "Personer i køretøjet",
+        kind: "number",
+        defaultValue: "1",
+        hintEn: "Splits car emissions. Ignored for train/bus/plane per seat.",
+        hintDa: "Deler biludledning. Ignoreres for tog/bus/fly pr. sæde.",
+      },
+    ],
+    compute: (v) => {
+      const km = num(v.km);
+      const people = Math.max(1, Math.floor(num(v.people) ?? 1));
+      const mode = v.mode ?? "car";
+      if (km === undefined || km < 0) return null;
+      const factors: Record<string, number> = {
+        car: 0.17,
+        train: 0.035,
+        bus: 0.08,
+        plane: 0.25,
+        bike: 0,
+      };
+      const f = factors[mode];
+      if (f === undefined) return null;
+      const total =
+        mode === "car" ? (km * f) / people : km * f;
+      return [
+        {
+          labelEn: "CO₂ (kg)",
+          labelDa: "CO₂ (kg)",
+          value: round(total, 1),
+          numeric: true,
+        },
+        {
+          labelEn: "Per person",
+          labelDa: "Pr. person",
+          value: round(mode === "car" ? total : total, 1),
+          numeric: true,
+        },
+        {
+          labelEn: "Note",
+          labelDa: "Bemærkning",
+          value: "Rough averages. Real trips vary a lot by vehicle and load.",
+          valueDa: "Grove gennemsnit. Rigtige ture varierer meget med køretøj og belægning.",
+        },
+      ];
+    },
+  },
+  {
+    id: "abonnement",
+    nameEn: "Subscription true cost",
+    nameDa: "Abonnementets rigtige pris",
+    descriptionEn:
+      "See monthly, yearly, and multi-year cost of a subscription, with optional unused months.",
+    descriptionDa:
+      "Se måneds-, års- og flerårig pris på et abonnement, med valgfri ubrugte måneder.",
+    aliases: [
+      "subscription",
+      "abonnement",
+      "streaming pris",
+      "saas cost",
+      "netflix pris",
+    ],
+    intents: ["money", "calculate", "everyday"],
+    tags: ["finance", "everyday"],
+    popularity: 91,
+    fields: [
+      {
+        key: "price",
+        labelEn: "Price",
+        labelDa: "Pris",
+        kind: "number",
+        defaultValue: "99",
+      },
+      {
+        key: "period",
+        labelEn: "Billed every",
+        labelDa: "Opkræves hver",
+        kind: "select",
+        defaultValue: "month",
+        options: [
+          { value: "week", labelEn: "Week", labelDa: "Uge" },
+          { value: "month", labelEn: "Month", labelDa: "Måned" },
+          { value: "year", labelEn: "Year", labelDa: "År" },
+        ],
+      },
+      {
+        key: "years",
+        labelEn: "Years to project",
+        labelDa: "År at regne frem",
+        kind: "number",
+        defaultValue: "5",
+      },
+      {
+        key: "unused",
+        labelEn: "Unused months per year",
+        labelDa: "Ubrugte måneder pr. år",
+        kind: "number",
+        defaultValue: "0",
+        hintEn: "Shows money paid while you barely use it.",
+        hintDa: "Viser penge betalt mens du næsten ikke bruger det.",
+      },
+    ],
+    compute: (v) => {
+      const price = num(v.price);
+      const years = num(v.years);
+      const unused = num(v.unused) ?? 0;
+      const period = v.period ?? "month";
+      if (price === undefined || years === undefined || price < 0 || years < 0) {
+        return null;
+      }
+      if (unused < 0 || unused > 12) return null;
+      const monthly =
+        period === "week"
+          ? (price * 52) / 12
+          : period === "year"
+            ? price / 12
+            : price;
+      const yearly = monthly * 12;
+      const total = yearly * years;
+      const waste = monthly * unused * years;
+      return [
+        money("Per month", "Pr. måned", round(monthly, 2)),
+        money("Per year", "Pr. år", round(yearly, 2)),
+        money(`Over ${years} years`, `Over ${years} år`, round(total, 2)),
+        money("Paid while unused", "Betalt uden brug", round(waste, 2)),
+      ];
+    },
+  },
+  {
+    id: "surdej",
+    nameEn: "Baker’s percentages",
+    nameDa: "Bagerprocent / surdej",
+    descriptionEn:
+      "Turn flour weight into water, starter, salt, and total dough with baker’s percentages.",
+    descriptionDa:
+      "Omregn melvægt til vand, surdej, salt og dej med bagerprocenter.",
+    aliases: ["surdej", "bakers percentage", "bagerprocent", "dej", "bread formula"],
+    intents: ["cook", "calculate"],
+    tags: ["food", "everyday"],
+    popularity: 88,
+    fields: [
+      {
+        key: "flour",
+        labelEn: "Flour (g)",
+        labelDa: "Mel (g)",
+        kind: "number",
+        defaultValue: "500",
+      },
+      {
+        key: "hydration",
+        labelEn: "Hydration (%)",
+        labelDa: "Hydrering (%)",
+        kind: "number",
+        defaultValue: "70",
+      },
+      {
+        key: "starter",
+        labelEn: "Starter (%)",
+        labelDa: "Surdej (%)",
+        kind: "number",
+        defaultValue: "20",
+      },
+      {
+        key: "salt",
+        labelEn: "Salt (%)",
+        labelDa: "Salt (%)",
+        kind: "number",
+        defaultValue: "2",
+      },
+    ],
+    compute: (v) => {
+      const flour = num(v.flour);
+      const hydration = num(v.hydration);
+      const starter = num(v.starter);
+      const salt = num(v.salt);
+      if (
+        [flour, hydration, starter, salt].some(
+          (x) => x === undefined || x! < 0,
+        )
+      ) {
+        return null;
+      }
+      if (flour === undefined || !(flour > 0)) return null;
+      const water = (flour * (hydration ?? 0)) / 100;
+      const levain = (flour * (starter ?? 0)) / 100;
+      const saltG = (flour * (salt ?? 0)) / 100;
+      const total = flour + water + levain + saltG;
+      return [
+        { labelEn: "Water", labelDa: "Vand", value: `${round(water, 0)} g` },
+        { labelEn: "Starter", labelDa: "Surdej", value: `${round(levain, 0)} g` },
+        { labelEn: "Salt", labelDa: "Salt", value: `${round(saltG, 1)} g` },
+        {
+          labelEn: "Total dough",
+          labelDa: "Samlet dej",
+          value: `${round(total, 0)} g`,
+        },
+      ];
+    },
+  },
+  {
+    id: "cocktail",
+    nameEn: "Cocktail ABV",
+    nameDa: "Cocktail-alkoholprocent",
+    descriptionEn:
+      "Estimate drink ABV from spirit volume/strength plus non-alcoholic mixer.",
+    descriptionDa:
+      "Skøn drinkens alkoholprocent ud fra spiritusmængde/styrke plus alkoholfri mixer.",
+    aliases: ["cocktail", "abv", "drink styrke", "alkoholprocent drink"],
+    intents: ["calculate", "food"],
+    tags: ["food", "everyday"],
+    popularity: 87,
+    fields: [
+      {
+        key: "spiritMl",
+        labelEn: "Spirit (ml)",
+        labelDa: "Spiritus (ml)",
+        kind: "number",
+        defaultValue: "45",
+      },
+      {
+        key: "abv",
+        labelEn: "Spirit ABV (%)",
+        labelDa: "Spiritus ABV (%)",
+        kind: "number",
+        defaultValue: "40",
+      },
+      {
+        key: "mixerMl",
+        labelEn: "Mixer / juice (ml)",
+        labelDa: "Mixer / juice (ml)",
+        kind: "number",
+        defaultValue: "120",
+      },
+    ],
+    compute: (v) => {
+      const spirit = num(v.spiritMl);
+      const abv = num(v.abv);
+      const mixer = num(v.mixerMl);
+      if (
+        spirit === undefined ||
+        abv === undefined ||
+        mixer === undefined ||
+        spirit < 0 ||
+        mixer < 0 ||
+        abv < 0 ||
+        abv > 100
+      ) {
+        return null;
+      }
+      const total = spirit + mixer;
+      if (total <= 0) return null;
+      const pure = spirit * (abv / 100);
+      const drinkAbv = (pure / total) * 100;
+      const units = pure / 15;
+      return [
+        {
+          labelEn: "Drink ABV",
+          labelDa: "Drink ABV",
+          value: `${round(drinkAbv, 1)} %`,
+        },
+        {
+          labelEn: "Approx. units (15 ml)",
+          labelDa: "Ca. genstande (15 ml)",
+          value: round(units, 2),
+          numeric: true,
+        },
+        {
+          labelEn: "Total volume",
+          labelDa: "Samlet volumen",
+          value: `${round(total, 0)} ml`,
+        },
+      ];
+    },
+  },
+  {
+    id: "hundalder",
+    nameEn: "Pet age in human years",
+    nameDa: "Hund/kat i menneskeår",
+    descriptionEn:
+      "Rough human-year equivalent for dog or cat age. Not a vet diagnosis.",
+    descriptionDa:
+      "Grov omregning af hund- eller katealder til menneskeår. Ikke en dyrlægediagnose.",
+    aliases: ["hundalder", "katalder", "dog years", "pet age", "menneskeår"],
+    intents: ["calculate", "pets"],
+    tags: ["everyday", "fun"],
+    popularity: 89,
+    fields: [
+      {
+        key: "species",
+        labelEn: "Animal",
+        labelDa: "Dyr",
+        kind: "select",
+        defaultValue: "dog",
+        options: [
+          { value: "dog", labelEn: "Dog", labelDa: "Hund" },
+          { value: "cat", labelEn: "Cat", labelDa: "Kat" },
+        ],
+      },
+      {
+        key: "years",
+        labelEn: "Age (years)",
+        labelDa: "Alder (år)",
+        kind: "number",
+        defaultValue: "5",
+      },
+      {
+        key: "size",
+        labelEn: "Dog size",
+        labelDa: "Hundestørrelse",
+        kind: "select",
+        defaultValue: "medium",
+        options: [
+          { value: "small", labelEn: "Small", labelDa: "Lille" },
+          { value: "medium", labelEn: "Medium", labelDa: "Mellem" },
+          { value: "large", labelEn: "Large", labelDa: "Stor" },
+        ],
+      },
+    ],
+    compute: (v) => {
+      const years = num(v.years);
+      if (years === undefined || years < 0 || years > 30) return null;
+      const species = v.species ?? "dog";
+      let human: number;
+      if (species === "cat") {
+        if (years <= 1) human = years * 15;
+        else if (years <= 2) human = 15 + (years - 1) * 9;
+        else human = 24 + (years - 2) * 4;
+      } else {
+        const first =
+          v.size === "large" ? 14 : v.size === "small" ? 15 : 15;
+        const after = v.size === "large" ? 7.5 : v.size === "small" ? 4 : 5;
+        if (years <= 1) human = years * first;
+        else if (years <= 2) human = first + (years - 1) * 9;
+        else human = first + 9 + (years - 2) * after;
+      }
+      return [
+        {
+          labelEn: "About",
+          labelDa: "Ca.",
+          value: `${round(human, 0)} human years`,
+          valueDa: `${round(human, 0)} menneskeår`,
+        },
+        {
+          labelEn: "Note",
+          labelDa: "Bemærkning",
+          value: "Popular rule of thumb only.",
+          valueDa: "Kun en populær tommelfingerregel.",
+        },
+      ];
+    },
+  },
+  {
+    id: "tvafstand",
+    nameEn: "TV viewing distance",
+    nameDa: "TV-kiggeafstand",
+    descriptionEn:
+      "Suggested sofa distance for a TV size, plus approximate visual angle.",
+    descriptionDa:
+      "Foreslået sofafstand til en TV-størrelse, plus ca. synsvinkel.",
+    aliases: ["tv distance", "tvafstand", "sofa afstand", "skærmstørrelse"],
+    intents: ["calculate", "home"],
+    tags: ["everyday", "home"],
+    popularity: 88,
+    fields: [
+      {
+        key: "inches",
+        labelEn: "Diagonal (inches)",
+        labelDa: "Diagonal (tommer)",
+        kind: "number",
+        defaultValue: "55",
+      },
+      {
+        key: "use",
+        labelEn: "Use",
+        labelDa: "Brug",
+        kind: "select",
+        defaultValue: "mixed",
+        options: [
+          { value: "cinema", labelEn: "Cinema feel", labelDa: "Biograf-fornemmelse" },
+          { value: "mixed", labelEn: "Mixed / living room", labelDa: "Blandet / stue" },
+          { value: "comfort", labelEn: "Comfortable / farther", labelDa: "Bekvem / længere væk" },
+        ],
+      },
+    ],
+    compute: (v) => {
+      const inches = num(v.inches);
+      if (inches === undefined || inches < 20 || inches > 120) return null;
+      const factor =
+        v.use === "cinema" ? 1.2 : v.use === "comfort" ? 2.0 : 1.6;
+      const distanceM = (inches * 0.0254 * factor);
+      const heightM = inches * 0.0254 * (9 / Math.sqrt(16 ** 2 + 9 ** 2));
+      const angle =
+        (2 * Math.atan(heightM / (2 * distanceM)) * 180) / Math.PI;
+      return [
+        {
+          labelEn: "Suggested distance",
+          labelDa: "Foreslået afstand",
+          value: `${round(distanceM, 2)} m`,
+        },
+        {
+          labelEn: "Approx. vertical FOV",
+          labelDa: "Ca. lodret synsvinkel",
+          value: `${round(angle, 0)}°`,
+        },
+      ];
+    },
+  },
+  {
+    id: "gaveindpakning",
+    nameEn: "Gift wrap estimate",
+    nameDa: "Gavepapir-skøn",
+    descriptionEn:
+      "Estimate wrapping paper area for a rectangular gift box with overlap.",
+    descriptionDa:
+      "Skøn gavepapir-areal til en rektangulær æske med overlap.",
+    aliases: ["gavepapir", "wrapping paper", "indpakning", "gaveindpakning"],
+    intents: ["calculate", "everyday"],
+    tags: ["everyday", "fun"],
+    popularity: 86,
+    fields: [
+      {
+        key: "l",
+        labelEn: "Length (cm)",
+        labelDa: "Længde (cm)",
+        kind: "number",
+        defaultValue: "30",
+      },
+      {
+        key: "w",
+        labelEn: "Width (cm)",
+        labelDa: "Bredde (cm)",
+        kind: "number",
+        defaultValue: "20",
+      },
+      {
+        key: "h",
+        labelEn: "Height (cm)",
+        labelDa: "Højde (cm)",
+        kind: "number",
+        defaultValue: "10",
+      },
+    ],
+    compute: (v) => {
+      const l = num(v.l);
+      const w = num(v.w);
+      const h = num(v.h);
+      if ([l, w, h].some((x) => x === undefined || x! <= 0)) return null;
+      const sheetL = 2 * (w! + h!) + 4;
+      const sheetW = l! + 2 * h! + 4;
+      const area = (sheetL * sheetW) / 10000;
+      return [
+        {
+          labelEn: "Paper piece",
+          labelDa: "Papirstykke",
+          value: `${round(sheetL, 0)} × ${round(sheetW, 0)} cm`,
+        },
+        {
+          labelEn: "Area",
+          labelDa: "Areal",
+          value: `${round(area, 3)} m²`,
+        },
+      ];
+    },
+  },
+  {
+    id: "lotto",
+    nameEn: "Lottery picks",
+    nameDa: "Lottotal",
+    descriptionEn:
+      "Draw unique lottery numbers in a range and show rough odds for guessing all.",
+    descriptionDa:
+      "Træk unikke lottotal i et interval og se grove odds for at ramme dem alle.",
+    aliases: ["lotto", "lottery", "lottotal", "tips", "eurojackpot"],
+    intents: ["fun", "generate", "game"],
+    tags: ["fun", "everyday", "spil"],
+    popularity: 90,
+    volatile: true,
+    actionEn: "Draw numbers",
+    actionDa: "Træk tal",
+    fields: [
+      {
+        key: "count",
+        labelEn: "How many numbers",
+        labelDa: "Antal tal",
+        kind: "number",
+        defaultValue: "7",
+      },
+      {
+        key: "max",
+        labelEn: "Highest number",
+        labelDa: "Højeste tal",
+        kind: "number",
+        defaultValue: "36",
+      },
+    ],
+    compute: (v) => {
+      const count = Math.floor(num(v.count) ?? NaN);
+      const max = Math.floor(num(v.max) ?? NaN);
+      if (
+        !Number.isFinite(count) ||
+        !Number.isFinite(max) ||
+        count < 1 ||
+        count > 15 ||
+        max < count ||
+        max > 99
+      ) {
+        return null;
+      }
+      const pool = Array.from({ length: max }, (_, i) => i + 1);
+      const picks: number[] = [];
+      while (picks.length < count) {
+        const i = randomInt(0, pool.length - 1);
+        picks.push(pool.splice(i, 1)[0]!);
+      }
+      picks.sort((a, b) => a - b);
+      let odds = 1;
+      for (let i = 0; i < count; i++) {
+        odds *= max - i;
+        odds /= i + 1;
+      }
+      return [
+        {
+          labelEn: "Numbers",
+          labelDa: "Tal",
+          value: picks.join(" · "),
+        },
+        {
+          labelEn: "Odds (all correct)",
+          labelDa: "Odds (alle rigtige)",
+          value: `1 in ${Math.round(odds).toLocaleString("en-GB")}`,
+          valueDa: `1 ud af ${Math.round(odds).toLocaleString("da-DK")}`,
+        },
+      ];
+    },
+  },
+  {
+    id: "ottebold",
+    nameEn: "Magic decision ball",
+    nameDa: "Magisk beslutningsbold",
+    descriptionEn:
+      "Ask a yes/no question and get a playful answer. Not advice.",
+    descriptionDa:
+      "Stil et ja/nej-spørgsmål og få et legende svar. Ikke rådgivning.",
+    aliases: ["magic 8 ball", "ottebold", "ja nej bold", "beslutningsbold"],
+    intents: ["fun", "decide", "game"],
+    tags: ["fun", "spil"],
+    popularity: 92,
+    volatile: true,
+    actionEn: "Shake",
+    actionDa: "Ryst",
+    fields: [
+      {
+        key: "q",
+        labelEn: "Your question",
+        labelDa: "Dit spørgsmål",
+        defaultValue: "Should I send that message?",
+        multiline: true,
+      },
+    ],
+    compute: (v) => {
+      const q = (v.q ?? "").trim();
+      if (!q) return null;
+      const answerEn = pickOne(EIGHTBALL_EN);
+      const answerDa = pickOne(EIGHTBALL_DA);
+      return [
+        {
+          labelEn: "Answer",
+          labelDa: "Svar",
+          value: answerEn,
+          valueDa: answerDa,
+        },
+      ];
+    },
+  },
+  {
+    id: "kompliment",
+    nameEn: "Compliment generator",
+    nameDa: "Kompliment-generator",
+    descriptionEn: "Get a short, specific compliment you can send or keep.",
+    descriptionDa: "Få et kort, konkret kompliment du kan sende eller beholde.",
+    aliases: ["compliment", "kompliment", "ros", "nice message"],
+    intents: ["fun", "generate"],
+    tags: ["fun", "everyday"],
+    popularity: 88,
+    volatile: true,
+    actionEn: "New compliment",
+    actionDa: "Nyt kompliment",
+    fields: [
+      {
+        key: "name",
+        labelEn: "Name (optional)",
+        labelDa: "Navn (valgfrit)",
+        defaultValue: "",
+      },
+    ],
+    compute: (v) => {
+      const name = (v.name ?? "").trim();
+      const bodyEn = pickOne(COMPLIMENTS_EN);
+      const bodyDa = pickOne(COMPLIMENTS_DA);
+      return [
+        {
+          labelEn: "Compliment",
+          labelDa: "Kompliment",
+          value: name ? `${name}, ${bodyEn.charAt(0).toLowerCase()}${bodyEn.slice(1)}` : bodyEn,
+          valueDa: name
+            ? `${name}, ${bodyDa.charAt(0).toLowerCase()}${bodyDa.slice(1)}`
+            : bodyDa,
+        },
+      ];
+    },
+  },
+  {
+    id: "undskyldning",
+    nameEn: "Light excuse generator",
+    nameDa: "Let undskyldnings-generator",
+    descriptionEn:
+      "Playful late/busy excuses for low-stakes situations. Do not use for real harm.",
+    descriptionDa:
+      "Legende forsent/travlt-undskyldninger til små situationer. Brug dem ikke til at gøre skade.",
+    aliases: ["excuse", "undskyldning", "forsinkelse", "sorry generator"],
+    intents: ["fun", "generate"],
+    tags: ["fun"],
+    popularity: 85,
+    volatile: true,
+    actionEn: "New excuse",
+    actionDa: "Ny undskyldning",
+    fields: [
+      {
+        key: "tone",
+        labelEn: "Tone",
+        labelDa: "Tone",
+        kind: "select",
+        defaultValue: "light",
+        options: [
+          { value: "light", labelEn: "Light", labelDa: "Let" },
+          { value: "polite", labelEn: "Polite", labelDa: "Høflig" },
+        ],
+      },
+    ],
+    compute: (v) => {
+      const coreEn = pickOne(EXCUSES_EN);
+      const coreDa = pickOne(EXCUSES_DA);
+      const polite = v.tone === "polite";
+      return [
+        {
+          labelEn: "Excuse",
+          labelDa: "Undskyldning",
+          value: polite
+            ? `Sorry I'm late. ${coreEn}`
+            : coreEn,
+          valueDa: polite
+            ? `Undskyld jeg er sen. ${coreDa}`
+            : coreDa,
+        },
+      ];
+    },
+  },
+  {
+    id: "soltider",
+    nameEn: "Sunrise & sunset (approx.)",
+    nameDa: "Solopgang og solnedgang (skøn)",
+    descriptionEn:
+      "Approximate sunrise and sunset from date and latitude. Local solar time, not exact civil times.",
+    descriptionDa:
+      "Ca. solopgang og solnedgang ud fra dato og breddegrad. Lokal soltid, ikke præcise civile tider.",
+    aliases: ["sunrise", "sunset", "solopgang", "solnedgang", "soltider"],
+    intents: ["calculate", "time", "outdoors"],
+    tags: ["time", "outdoors", "everyday"],
+    popularity: 89,
+    fields: [
+      {
+        key: "date",
+        labelEn: "Date (YYYY-MM-DD)",
+        labelDa: "Dato (ÅÅÅÅ-MM-DD)",
+        defaultValue: new Date().toISOString().slice(0, 10),
+      },
+      {
+        key: "lat",
+        labelEn: "Latitude",
+        labelDa: "Breddegrad",
+        kind: "number",
+        defaultValue: "55.7",
+        hintEn: "Copenhagen ≈ 55.7. Positive north.",
+        hintDa: "København ≈ 55,7. Positiv nord.",
+      },
+    ],
+    compute: (v) => {
+      const date = (v.date ?? "").trim();
+      const lat = num(v.lat);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || lat === undefined) return null;
+      if (lat < -66 || lat > 66) {
+        return [
+          {
+            labelEn: "Error",
+            labelDa: "Fejl",
+            value: "Use a latitude between -66 and 66 for this simple model.",
+            valueDa: "Brug en breddegrad mellem -66 og 66 til denne simple model.",
+          },
+        ];
+      }
+      const d = new Date(`${date}T12:00:00Z`);
+      if (Number.isNaN(d.getTime())) return null;
+      const start = Date.UTC(d.getUTCFullYear(), 0, 0);
+      const day =
+        Math.floor((d.getTime() - start) / (24 * 60 * 60 * 1000));
+      const { dayHours, sunrise, sunset } = approxSunTimes(day, lat);
+      return [
+        {
+          labelEn: "Sunrise (solar)",
+          labelDa: "Solopgang (soltid)",
+          value: formatClock(sunrise),
+        },
+        {
+          labelEn: "Sunset (solar)",
+          labelDa: "Solnedgang (soltid)",
+          value: formatClock(sunset),
+        },
+        {
+          labelEn: "Day length",
+          labelDa: "Dagslængde",
+          value: `${round(dayHours, 1)} h`,
+        },
+        {
+          labelEn: "Note",
+          labelDa: "Bemærkning",
+          value: "Add your timezone offset for clock time. Polar extremes are excluded.",
+          valueDa: "Læg din tidszone til for urtid. Polare yderpunkter er udeladt.",
+        },
+      ];
+    },
+  },
+  {
+    id: "akvarie",
+    nameEn: "Aquarium volume",
+    nameDa: "Akvarievolumen",
+    descriptionEn:
+      "Litres for a rectangular tank plus a suggested weekly water change.",
+    descriptionDa:
+      "Liter for et rektangulært akvarium plus et foreslået ugentligt vandskift.",
+    aliases: ["aquarium", "akvarie", "vandskift", "tank liters"],
+    intents: ["calculate", "pets"],
+    tags: ["everyday", "pets"],
+    popularity: 86,
+    fields: [
+      {
+        key: "l",
+        labelEn: "Length (cm)",
+        labelDa: "Længde (cm)",
+        kind: "number",
+        defaultValue: "100",
+      },
+      {
+        key: "w",
+        labelEn: "Width (cm)",
+        labelDa: "Bredde (cm)",
+        kind: "number",
+        defaultValue: "40",
+      },
+      {
+        key: "h",
+        labelEn: "Water height (cm)",
+        labelDa: "Vandhøjde (cm)",
+        kind: "number",
+        defaultValue: "45",
+      },
+      {
+        key: "change",
+        labelEn: "Water change (%)",
+        labelDa: "Vandskift (%)",
+        kind: "number",
+        defaultValue: "30",
+      },
+    ],
+    compute: (v) => {
+      const l = num(v.l);
+      const w = num(v.w);
+      const h = num(v.h);
+      const change = num(v.change);
+      if ([l, w, h].some((x) => x === undefined || x! <= 0)) return null;
+      if (change === undefined || change < 0 || change > 100) return null;
+      const liters = (l! * w! * h!) / 1000;
+      const changeL = liters * (change / 100);
+      return [
+        {
+          labelEn: "Volume",
+          labelDa: "Volumen",
+          value: `${round(liters, 1)} L`,
+        },
+        {
+          labelEn: "Water change",
+          labelDa: "Vandskift",
+          value: `${round(changeL, 1)} L`,
+        },
+      ];
+    },
+  },
+  {
+    id: "bordeplads",
+    nameEn: "Table seating",
+    nameDa: "Bordeplads",
+    descriptionEn:
+      "How many people fit around a rectangular or round table with a chosen spacing.",
+    descriptionDa:
+      "Hvor mange der kan sidde omkring et rektangulært eller rundt bord med valgt afstand.",
+    aliases: ["seating", "bordeplads", "kuverter", "table seats", "festbord"],
+    intents: ["calculate", "event"],
+    tags: ["everyday", "events"],
+    popularity: 87,
+    fields: [
+      {
+        key: "shape",
+        labelEn: "Shape",
+        labelDa: "Form",
+        kind: "select",
+        defaultValue: "rect",
+        options: [
+          { value: "rect", labelEn: "Rectangle", labelDa: "Rektangel" },
+          { value: "round", labelEn: "Round", labelDa: "Rundt" },
+        ],
+      },
+      {
+        key: "a",
+        labelEn: "Length or diameter (cm)",
+        labelDa: "Længde eller diameter (cm)",
+        kind: "number",
+        defaultValue: "180",
+      },
+      {
+        key: "b",
+        labelEn: "Width (cm, rectangle)",
+        labelDa: "Bredde (cm, rektangel)",
+        kind: "number",
+        defaultValue: "90",
+      },
+      {
+        key: "space",
+        labelEn: "Space per person (cm)",
+        labelDa: "Plads pr. person (cm)",
+        kind: "number",
+        defaultValue: "60",
+      },
+    ],
+    compute: (v) => {
+      const a = num(v.a);
+      const b = num(v.b);
+      const space = num(v.space);
+      if (a === undefined || space === undefined || a <= 0 || space < 40) {
+        return null;
+      }
+      let seats: number;
+      if (v.shape === "round") {
+        const circumference = Math.PI * a;
+        seats = Math.floor(circumference / space);
+      } else {
+        if (b === undefined || b <= 0) return null;
+        const long = Math.floor(a / space) * 2;
+        const short = Math.floor(b / space) * 2;
+        seats = Math.max(2, long + short - 4);
+        if (long === 0 || short === 0) {
+          seats = Math.floor(((2 * a + 2 * b) / space));
+        }
+      }
+      return [
+        {
+          labelEn: "Seats",
+          labelDa: "Pladser",
+          value: String(Math.max(1, seats)),
+          numeric: true,
+        },
+      ];
+    },
+  },
+  {
+    id: "festflasker",
+    nameEn: "Party drinks planner",
+    nameDa: "Festflaske-plan",
+    descriptionEn:
+      "Estimate bottles of wine, beer, or soft drinks for a party from guests and hours.",
+    descriptionDa:
+      "Skøn flasker vin, øl eller sodavand til en fest ud fra gæster og timer.",
+    aliases: [
+      "party drinks",
+      "festflasker",
+      "vin flasker",
+      "øl gæster",
+      "drinks calculator",
+    ],
+    intents: ["calculate", "event"],
+    tags: ["events", "everyday", "fun"],
+    popularity: 90,
+    fields: [
+      {
+        key: "guests",
+        labelEn: "Guests",
+        labelDa: "Gæster",
+        kind: "number",
+        defaultValue: "20",
+      },
+      {
+        key: "hours",
+        labelEn: "Hours",
+        labelDa: "Timer",
+        kind: "number",
+        defaultValue: "4",
+      },
+      {
+        key: "drink",
+        labelEn: "Drink",
+        labelDa: "Drik",
+        kind: "select",
+        defaultValue: "wine",
+        options: [
+          { value: "wine", labelEn: "Wine (0.75 L)", labelDa: "Vin (0,75 L)" },
+          { value: "beer", labelEn: "Beer (0.33 L)", labelDa: "Øl (0,33 L)" },
+          { value: "soda", labelEn: "Soda (1.5 L)", labelDa: "Sodavand (1,5 L)" },
+        ],
+      },
+    ],
+    compute: (v) => {
+      const guests = Math.floor(num(v.guests) ?? NaN);
+      const hours = num(v.hours);
+      if (
+        !Number.isFinite(guests) ||
+        hours === undefined ||
+        guests < 1 ||
+        hours <= 0
+      ) {
+        return null;
+      }
+      const drink = v.drink ?? "wine";
+      const perHour =
+        drink === "beer" ? 0.7 : drink === "soda" ? 0.4 : 0.5;
+      const servings = guests * hours * perHour;
+      const perBottle = drink === "beer" ? 1 : drink === "soda" ? 6 : 5;
+      const bottles = Math.ceil(servings / perBottle);
+      return [
+        {
+          labelEn: "Approx. servings",
+          labelDa: "Ca. serveringer",
+          value: round(servings, 0),
+          numeric: true,
+        },
+        {
+          labelEn: "Bottles to buy",
+          labelDa: "Flasker at købe",
+          value: String(bottles),
+          numeric: true,
+        },
+        {
+          labelEn: "Note",
+          labelDa: "Bemærkning",
+          value: "Add a buffer for thirsty crowds.",
+          valueDa: "Læg en buffer til tørstige gæster.",
+        },
+      ];
+    },
+  },
+  {
+    id: "eksponering",
+    nameEn: "Exposure triangle",
+    nameDa: "Eksponeringstriangel",
+    descriptionEn:
+      "See how ISO, aperture, and shutter relate, and get an EV-style summary.",
+    descriptionDa:
+      "Se hvordan ISO, blænde og lukker hænger sammen, og få en EV-agtig opsummering.",
+    aliases: [
+      "exposure",
+      "eksponering",
+      "iso blænde",
+      "shutter speed",
+      "photography",
+    ],
+    intents: ["calculate", "photo"],
+    tags: ["photo", "education"],
+    popularity: 88,
+    fields: [
+      {
+        key: "iso",
+        labelEn: "ISO",
+        labelDa: "ISO",
+        kind: "number",
+        defaultValue: "200",
+      },
+      {
+        key: "f",
+        labelEn: "Aperture (f-number)",
+        labelDa: "Blænde (f-tal)",
+        kind: "number",
+        defaultValue: "2.8",
+      },
+      {
+        key: "shutter",
+        labelEn: "Shutter (1/x seconds)",
+        labelDa: "Lukker (1/x sekund)",
+        kind: "number",
+        defaultValue: "250",
+        hintEn: "Enter 250 for 1/250 s.",
+        hintDa: "Skriv 250 for 1/250 s.",
+      },
+    ],
+    compute: (v) => {
+      const iso = num(v.iso);
+      const f = num(v.f);
+      const shutter = num(v.shutter);
+      if (
+        iso === undefined ||
+        f === undefined ||
+        shutter === undefined ||
+        iso < 25 ||
+        f <= 0 ||
+        shutter <= 0
+      ) {
+        return null;
+      }
+      const t = 1 / shutter;
+      const ev = Math.log2((f * f) / t) - Math.log2(iso / 100);
+      return [
+        {
+          labelEn: "Exposure value (approx.)",
+          labelDa: "Eksponeringsværdi (ca.)",
+          value: round(ev, 1),
+          numeric: true,
+        },
+        {
+          labelEn: "Shutter",
+          labelDa: "Lukker",
+          value: `1/${round(shutter, 0)} s`,
+        },
+        {
+          labelEn: "Tip",
+          labelDa: "Tip",
+          value:
+            "Raise ISO or open aperture (lower f) for a faster shutter in low light.",
+          valueDa:
+            "Hæv ISO eller åbn blænden (lavere f) for hurtigere lukker i dårligt lys.",
+        },
+      ];
+    },
+  },
+  {
+    id: "haiku",
+    nameEn: "Haiku syllable check",
+    nameDa: "Haiku-stavelsestjek",
+    descriptionEn:
+      "Count vowel-group syllables in three lines and check a 5-7-5 pattern.",
+    descriptionDa:
+      "Tæl vokalgruppe-stavelser i tre linjer og tjek et 5-7-5-mønster.",
+    aliases: ["haiku", "stavelse", "syllable", "digt"],
+    intents: ["write", "fun"],
+    tags: ["fun", "writing", "education"],
+    popularity: 86,
+    fields: [
+      {
+        key: "l1",
+        labelEn: "Line 1",
+        labelDa: "Linje 1",
+        defaultValue: "An old silent pond",
+      },
+      {
+        key: "l2",
+        labelEn: "Line 2",
+        labelDa: "Linje 2",
+        defaultValue: "A frog jumps into the pond",
+      },
+      {
+        key: "l3",
+        labelEn: "Line 3",
+        labelDa: "Linje 3",
+        defaultValue: "Splash soft water sound",
+      },
+    ],
+    compute: (v) => {
+      const count = (line: string) => {
+        const cleaned = line
+          .toLowerCase()
+          .replace(/[^a-zæøåäöüéè\s']/gi, " ")
+          .trim();
+        if (!cleaned) return 0;
+        return cleaned
+          .split(/\s+/)
+          .reduce((sum, word) => {
+            const groups = word.match(/[aeiouyæøåäöüéè]+/gi);
+            return sum + Math.max(1, groups?.length ?? 0);
+          }, 0);
+      };
+      const a = count(v.l1 ?? "");
+      const b = count(v.l2 ?? "");
+      const c = count(v.l3 ?? "");
+      if (a + b + c === 0) return null;
+      const ok = a === 5 && b === 7 && c === 5;
+      return [
+        {
+          labelEn: "Syllables",
+          labelDa: "Stavelser",
+          value: `${a} / ${b} / ${c}`,
+        },
+        {
+          labelEn: "5-7-5",
+          labelDa: "5-7-5",
+          value: ok ? "Yes" : "Not yet",
+          valueDa: ok ? "Ja" : "Ikke endnu",
+        },
+        {
+          labelEn: "Note",
+          labelDa: "Bemærkning",
+          value: "Simple vowel-group count. Spoken rhythm can differ.",
+          valueDa: "Simpel vokalgruppe-tælling. Talt rytme kan afvige.",
+        },
+      ];
+    },
+  },
+  {
+    id: "stoej",
+    nameEn: "Noise distance drop",
+    nameDa: "Støjfald med afstand",
+    descriptionEn:
+      "Estimate how loud a sound is farther away using the inverse-square rule.",
+    descriptionDa:
+      "Skøn hvor høj en lyd er længere væk med den omvendte kvadratregel.",
+    aliases: ["noise", "støj", "db afstand", "decibel distance"],
+    intents: ["calculate", "safety"],
+    tags: ["everyday", "safety", "education"],
+    popularity: 87,
+    fields: [
+      {
+        key: "db",
+        labelEn: "Level at near point (dB)",
+        labelDa: "Niveau tæt på (dB)",
+        kind: "number",
+        defaultValue: "90",
+      },
+      {
+        key: "near",
+        labelEn: "Near distance (m)",
+        labelDa: "Nær afstand (m)",
+        kind: "number",
+        defaultValue: "1",
+      },
+      {
+        key: "far",
+        labelEn: "Far distance (m)",
+        labelDa: "Fjern afstand (m)",
+        kind: "number",
+        defaultValue: "10",
+      },
+    ],
+    compute: (v) => {
+      const db = num(v.db);
+      const near = num(v.near);
+      const far = num(v.far);
+      if (
+        db === undefined ||
+        near === undefined ||
+        far === undefined ||
+        near <= 0 ||
+        far <= 0
+      ) {
+        return null;
+      }
+      const drop = 20 * Math.log10(far / near);
+      const farDb = db - drop;
+      return [
+        {
+          labelEn: "Level farther away",
+          labelDa: "Niveau længere væk",
+          value: `${round(farDb, 1)} dB`,
+        },
+        {
+          labelEn: "Drop",
+          labelDa: "Fald",
+          value: `${round(drop, 1)} dB`,
+        },
+        {
+          labelEn: "Note",
+          labelDa: "Bemærkning",
+          value: "Open-field estimate. Walls and reflections change real levels.",
+          valueDa: "Skøn i åbent felt. Vægge og refleksioner ændrer det rigtige niveau.",
+        },
+      ];
+    },
+  },
+  {
+    id: "batteri",
+    nameEn: "Battery runtime",
+    nameDa: "Batteritid",
+    descriptionEn:
+      "Estimate runtime from battery capacity (mAh) and device current (mA).",
+    descriptionDa:
+      "Skøn driftstid ud fra batterikapacitet (mAh) og enhedens strøm (mA).",
+    aliases: ["battery life", "batteritid", "mah", "runtime battery"],
+    intents: ["calculate", "tech"],
+    tags: ["tech", "everyday"],
+    popularity: 88,
+    fields: [
+      {
+        key: "mah",
+        labelEn: "Capacity (mAh)",
+        labelDa: "Kapacitet (mAh)",
+        kind: "number",
+        defaultValue: "5000",
+      },
+      {
+        key: "ma",
+        labelEn: "Draw (mA)",
+        labelDa: "Forbrug (mA)",
+        kind: "number",
+        defaultValue: "400",
+      },
+      {
+        key: "eff",
+        labelEn: "Usable capacity (%)",
+        labelDa: "Brugbar kapacitet (%)",
+        kind: "number",
+        defaultValue: "85",
+      },
+    ],
+    compute: (v) => {
+      const mah = num(v.mah);
+      const ma = num(v.ma);
+      const eff = num(v.eff);
+      if (
+        mah === undefined ||
+        ma === undefined ||
+        eff === undefined ||
+        mah <= 0 ||
+        ma <= 0 ||
+        eff <= 0 ||
+        eff > 100
+      ) {
+        return null;
+      }
+      const hours = (mah * (eff / 100)) / ma;
+      const h = Math.floor(hours);
+      const m = Math.round((hours - h) * 60);
+      return [
+        {
+          labelEn: "Runtime",
+          labelDa: "Driftstid",
+          value: `${h} h ${m} min`,
+        },
+        {
+          labelEn: "Hours",
+          labelDa: "Timer",
+          value: round(hours, 2),
+          numeric: true,
+        },
+      ];
+    },
+  },
+  {
+    id: "navnedag",
+    nameEn: "Danish name day",
+    nameDa: "Navnedag",
+    descriptionEn:
+      "Look up a traditional Danish name day for a month and day (selected dates).",
+    descriptionDa:
+      "Slå en traditionel dansk navnedag op for måned og dag (udvalgte datoer).",
+    aliases: ["navnedag", "name day", "navne dag", "helgendag"],
+    intents: ["lookup", "denmark", "fun"],
+    tags: ["denmark", "fun", "everyday"],
+    popularity: 86,
+    fields: [
+      {
+        key: "month",
+        labelEn: "Month",
+        labelDa: "Måned",
+        kind: "number",
+        defaultValue: String(new Date().getMonth() + 1),
+      },
+      {
+        key: "day",
+        labelEn: "Day",
+        labelDa: "Dag",
+        kind: "number",
+        defaultValue: String(new Date().getDate()),
+      },
+    ],
+    compute: (v) => {
+      const month = Math.floor(num(v.month) ?? NaN);
+      const day = Math.floor(num(v.day) ?? NaN);
+      if (
+        !Number.isFinite(month) ||
+        !Number.isFinite(day) ||
+        month < 1 ||
+        month > 12 ||
+        day < 1 ||
+        day > 31
+      ) {
+        return null;
+      }
+      const key = `${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      const name = DK_NAME_DAYS[key];
+      return [
+        {
+          labelEn: "Date",
+          labelDa: "Dato",
+          value: key,
+        },
+        {
+          labelEn: "Name day",
+          labelDa: "Navnedag",
+          value: name ?? "No entry in this short list",
+          valueDa: name ?? "Ingen post i denne korte liste",
+        },
+        {
+          labelEn: "Note",
+          labelDa: "Bemærkning",
+          value: "Curated subset of traditional name days.",
+          valueDa: "Udvalg af traditionelle navnedage.",
+        },
+      ];
+    },
+  },
+];
+
+EXTRA_SIMPLE_TOOL_DEFS.push(...WAVE_20_TOOLS);

@@ -45,6 +45,7 @@ function hoursPerMonth(hoursPerWeek: number): number {
 
 export function calculateLon(input: LonInputs): LonResult | null {
   const hoursWeek = input.hoursPerWeek ?? DEFAULT_HOURS_PER_WEEK;
+  if (!Number.isFinite(hoursWeek) || hoursWeek <= 0) return null;
   const hpm = hoursPerMonth(hoursWeek);
 
   let bruttoMonthly = 0;
@@ -77,9 +78,10 @@ export function calculateLon(input: LonInputs): LonResult | null {
       : bruttoMonthly / hpm;
   const nettoHourly = nettoMonthly / hpm;
 
-  const totalTax = bruttoMonthly - nettoMonthly;
+  // Tax only (AM + A-tax). Own pension and ATP are deductions, not tax.
+  const taxOnly = amBidrag + aSkat;
   const effectiveTaxPercent =
-    bruttoMonthly > 0 ? (totalTax / bruttoMonthly) * 100 : 0;
+    bruttoMonthly > 0 ? (taxOnly / bruttoMonthly) * 100 : 0;
 
   const improved =
     input.hoursPerWeek !== undefined ||

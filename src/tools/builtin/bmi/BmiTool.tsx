@@ -131,6 +131,11 @@ export function BmiTool({ prefill }: { prefill?: ToolPrefill }) {
                 </dd>
               </div>
             </dl>
+            <p className="pb-3 text-xs text-muted">
+              {locale === "da"
+                ? "BMI er et groft tal. Det erstatter ikke lægefaglig vurdering."
+                : "BMI is a rough figure. It does not replace medical advice."}
+            </p>
           </>
         ) : (
           <p className="py-8 text-sm text-muted">{t.empty}</p>

@@ -61,6 +61,7 @@ export function SynthTool() {
   const nextNoteRef = useRef(0);
   const stepIndexRef = useRef(0);
   const timerRef = useRef<number | null>(null);
+  const uiTimeoutsRef = useRef<number[]>([]);
   const patternRef = useRef(pattern);
   const tempoRef = useRef(tempo);
   const waveRef = useRef(wave);
@@ -192,16 +193,25 @@ export function SynthTool() {
       }
       const showAt = nextNoteRef.current;
       const delay = Math.max(0, (showAt - ctx.currentTime) * 1000);
-      window.setTimeout(() => setStep(index), delay);
+      const id = window.setTimeout(() => {
+        uiTimeoutsRef.current = uiTimeoutsRef.current.filter((t) => t !== id);
+        setStep(index);
+      }, delay);
+      uiTimeoutsRef.current.push(id);
       nextNoteRef.current += secondsPerStep;
       stepIndexRef.current = index + 1;
     }
   }
 
   useEffect(() => {
+    const clearUiTimeouts = () => {
+      for (const id of uiTimeoutsRef.current) window.clearTimeout(id);
+      uiTimeoutsRef.current = [];
+    };
     if (!running) {
       if (timerRef.current != null) window.clearInterval(timerRef.current);
       timerRef.current = null;
+      clearUiTimeouts();
       return;
     }
     const ctx = ensureCtx();
@@ -209,11 +219,13 @@ export function SynthTool() {
     void ctx.resume().then(() => setReady(true));
     nextNoteRef.current = ctx.currentTime + 0.05;
     stepIndexRef.current = 0;
+    clearUiTimeouts();
     scheduler();
     timerRef.current = window.setInterval(scheduler, LOOKAHEAD_MS);
     return () => {
       if (timerRef.current != null) window.clearInterval(timerRef.current);
       timerRef.current = null;
+      clearUiTimeouts();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running]);

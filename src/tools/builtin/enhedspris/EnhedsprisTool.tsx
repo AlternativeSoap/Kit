@@ -99,6 +99,11 @@ export function EnhedsprisTool({ prefill }: { prefill?: ToolPrefill }) {
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="space-y-4">
+        <p className="text-sm text-muted">
+          {locale === "da"
+            ? "Brug samme enhed på alle rækker (fx gram eller liter), så prisen pr. enhed er sammenlignelig."
+            : "Use the same unit on every row (e.g. grams or litres) so price per unit is comparable."}
+        </p>
         {rows.map((row) => (
           <div
             key={row.id}

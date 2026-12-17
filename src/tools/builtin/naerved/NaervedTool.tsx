@@ -21,6 +21,7 @@ import {
   ToolShell,
   type Tone,
 } from "../_amo/ui";
+import { TradePicker, TradeSummary, useAmoTrade } from "../_amo/TradePicker";
 import {
   INCIDENT_KINDS,
   LEVELS,
@@ -42,6 +43,7 @@ function priorityTone(score: number): Tone {
 export function NaervedTool() {
   const { locale } = useLanguage();
   const da = locale === "da";
+  const { tradeId, trade, setTrade } = useAmoTrade();
   const [report, setReport] = useState<IncidentReport>(() => emptyReport());
 
   const text = useMemo(() => reportToText(report, da), [report, da]);
@@ -60,6 +62,8 @@ export function NaervedTool() {
           : "Write down what almost went wrong. Use the report to talk with a supervisor or the health and safety organisation before someone gets hurt. Nothing is sent to a server."
       }
     >
+      <TradePicker tradeId={tradeId} onChange={setTrade} />
+      <TradeSummary trade={trade} />
       <Panel>
         <PanelHeader
           title={da ? "Type" : "Type"}

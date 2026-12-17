@@ -250,6 +250,14 @@ export function PeriodesystemTool({ prefill }: { prefill?: ToolPrefill }) {
   const isDimmed = (el: PeriodicElement) =>
     Boolean(query.trim() || categoryFilter) && !matchSet.has(el.z);
 
+  const combineAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      combineAbortRef.current?.abort();
+    };
+  }, []);
+
   const runCombineSearch = async () => {
     if (combineSymbols.length === 0) return;
     const key = combineSymbols.slice().sort().join("+");
@@ -257,7 +265,9 @@ export function PeriodesystemTool({ prefill }: { prefill?: ToolPrefill }) {
     setSearching(true);
     setCombineError("");
     setPubchemHits([]);
+    combineAbortRef.current?.abort();
     const controller = new AbortController();
+    combineAbortRef.current = controller;
     try {
       const formulas = suggestFormulas(combineSymbols);
       const hits = await lookupFormulas(
@@ -265,14 +275,16 @@ export function PeriodesystemTool({ prefill }: { prefill?: ToolPrefill }) {
         combineSymbols,
         controller.signal,
       );
+      if (controller.signal.aborted) return;
       setPubchemHits(hits);
       if (hits.length === 0 && curatedHits.length === 0) {
         setCombineError(t.combineNone);
       }
     } catch {
+      if (controller.signal.aborted) return;
       setCombineError(t.combineError);
     } finally {
-      setSearching(false);
+      if (!controller.signal.aborted) setSearching(false);
     }
   };
 

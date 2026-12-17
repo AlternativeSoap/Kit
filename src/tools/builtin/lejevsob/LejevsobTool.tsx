@@ -23,7 +23,10 @@ export function LejevsobTool() {
   const [appreciation, setAppreciation] = useState("2");
 
   const result = useMemo(() => {
-    const num = (s: string) => Number(s.replace(",", "."));
+    const num = (s: string) => {
+      if (!s.trim()) return NaN;
+      return Number(s.replace(",", "."));
+    };
     return compareRentBuy({
       rentMonthly: num(rentMonthly),
       buyPrice: num(buyPrice),
@@ -109,22 +112,22 @@ export function LejevsobTool() {
             <p className="pt-2 text-sm font-medium">
               {result.better === "close"
                 ? da
-                  ? "Cirka lige over perioden."
-                  : "About even over the period."
+                  ? "I denne simple model lander leje og køb tæt på hinanden."
+                  : "In this simple model, renting and buying land close together."
                 : result.better === "buy"
                   ? da
-                    ? "Køb ser billigere ud i denne model."
-                    : "Buying looks cheaper in this model."
+                    ? "I denne simple model ser køb billigere ud. Det er ikke et købsråd."
+                    : "In this simple model, buying looks cheaper. This is not buying advice."
                   : da
-                    ? "Leje ser billigere ud i denne model."
-                    : "Renting looks cheaper in this model."}
+                    ? "I denne simple model ser leje billigere ud. Det er ikke et lejeråd."
+                    : "In this simple model, renting looks cheaper. This is not rental advice."}
             </p>
           </>
         )}
         <p className="text-xs text-muted">
           {da
-            ? "Illustrativt estimat. Ikke rådgivning. Skat, gebyrer og vilkår varierer."
-            : "Illustrative estimate. Not advice. Tax, fees, and terms vary."}
+            ? "Grov illustration uden skat af friværdi, handelsomkostninger, inflation på husleje eller vedligeholdelsesrisiko. Ikke økonomisk rådgivning."
+            : "Rough illustration without tax on equity, transaction costs, rent inflation, or maintenance risk. Not financial advice."}
         </p>
       </div>
     </div>

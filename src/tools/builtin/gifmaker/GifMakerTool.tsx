@@ -33,6 +33,7 @@ import {
 const EXPORT_SIZES = [240, 480, 720, 1080, 1920] as const;
 type ExportSize = (typeof EXPORT_SIZES)[number];
 const MAX_FRAMES_SOFT = 60;
+const MAX_FRAMES_HARD = 80;
 
 const ACCEPT =
   "image/*,video/*,.heic,.heif,.avif,.bmp,.gif,.webp,.jpg,.jpeg,.png,.mp4,.webm,.mov,.m4v";
@@ -75,6 +76,8 @@ export function GifMakerTool() {
   const t = dictionary.gifmakerTool;
 
   const [frames, setFrames] = useState<SourceFrame[]>([]);
+  const framesRef = useRef<SourceFrame[]>([]);
+  framesRef.current = frames;
   // Balanced defaults: sharp enough, still shareable, calm video sampling.
   const [delayMs, setDelayMs] = useState(400);
   const [exportSize, setExportSize] = useState<ExportSize>(720);
@@ -111,7 +114,7 @@ export function GifMakerTool() {
   useEffect(() => {
     return () => {
       clearReady();
-      for (const f of frames) {
+      for (const f of framesRef.current) {
         f.bitmap.close();
         if (f.previewUrl.startsWith("blob:")) URL.revokeObjectURL(f.previewUrl);
       }
@@ -152,6 +155,13 @@ export function GifMakerTool() {
     setError(null);
     const list = Array.from(fileList);
     if (!list.length) return;
+    const room = MAX_FRAMES_HARD - framesRef.current.length;
+    if (room <= 0) {
+      setError(
+        t.tooManyFrames.replace("{max}", String(MAX_FRAMES_HARD)),
+      );
+      return;
+    }
     setBusy(true);
     setProgress(4);
     cancelRef.current = false;
@@ -159,19 +169,26 @@ export function GifMakerTool() {
       const next: SourceFrame[] = [];
       for (let i = 0; i < list.length; i++) {
         if (cancelRef.current) break;
+        if (framesRef.current.length + next.length >= MAX_FRAMES_HARD) break;
         const file = list[i]!;
         const isVideo =
           file.type.startsWith("video/") ||
           /\.(mp4|webm|mov|m4v)$/i.test(file.name);
         if (isVideo) {
+          const remaining =
+            MAX_FRAMES_HARD - framesRef.current.length - next.length;
           const { bitmaps, labels } = await extractVideoFrames(file, {
             fps: videoFps,
-            maxFrames: videoMaxFrames,
+            maxFrames: Math.min(videoMaxFrames, remaining),
             maxEdge: Math.max(exportSize, 720),
             onProgress: (r) =>
               setProgress(4 + Math.round(((i + r) / list.length) * 90)),
           });
           for (let j = 0; j < bitmaps.length; j++) {
+            if (framesRef.current.length + next.length >= MAX_FRAMES_HARD) {
+              bitmaps[j]?.close();
+              continue;
+            }
             const bitmap = bitmaps[j]!;
             const canvas = document.createElement("canvas");
             canvas.width = bitmap.width;

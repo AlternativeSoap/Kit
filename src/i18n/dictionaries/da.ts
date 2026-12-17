@@ -176,6 +176,11 @@ export const da: Dictionary = {
     scopeSites: "Sites",
     scopeAll: "Alle",
     scopeLabel: "Hvad der vises",
+    categoryLabel: "Kategori",
+    categoryAll: "Alle kategorier",
+    categories: {
+      spil: "Spil",
+    },
     open: "Åbn bibliotek",
     openHint: "Se Kit-værktøjer og andre sites",
     emptyFilter: "Ingen værktøjer matcher det filter.",
@@ -714,7 +719,17 @@ export const da: Dictionary = {
     annotate: {
       name: "Annotér billede",
       description:
-        "Markér et screenshot med pen eller slør-boks, og download som PNG.",
+        "Markér et screenshot med pen, highlighter, pile, tekst eller slør, og download som PNG.",
+    },
+    bgblur: {
+      name: "Slør baggrund",
+      description:
+        "Slør baggrunden og behold motivet skarpt. Samme lokale model som fjern baggrund.",
+    },
+    meme: {
+      name: "Meme-generator",
+      description:
+        "Upload et billede eller vælg en sikker skabelon, skriv top- og bundtekst, og download PNG.",
     },
     exifstrip: {
       name: "Fjern billedmetadata",
@@ -833,7 +848,7 @@ export const da: Dictionary = {
     unnr: {
       name: "UN farligt gods",
       description:
-        "Slå UN-numre op for farligt gods med klasse, frimængde, stakning, placering i lastbil, spild og håndtering.",
+        "Slå UN-numre op med fareniveau, transportinfo, og et uheldsflow til spild, øjne, hud, kloak, palleulykke med mere.",
     },
     matematik: {
       name: "Skolematematik",
@@ -940,6 +955,31 @@ export const da: Dictionary = {
     coinflip: {
       name: "Plat eller krone",
       description: "Kast en fair 3D-mønt. Den snurrer rundt og lander på plat eller krone.",
+    },
+    snake: {
+      name: "Snake",
+      description:
+        "Klassisk Snake i browseren. Spis prikkerne, undgå vægge, og slå din rekord.",
+    },
+    runavoid: {
+      name: "Løb og undgå",
+      description:
+        "Endless runner: hop over forhindringer, tempoet stiger, og slå din distance-rekord.",
+    },
+    dopamin: {
+      name: "Dopamin-clicker",
+      description:
+        "Et lille Cookie Clicker-spil. Klik for point, køb opgraderinger, og se idle-indtægt vokse.",
+    },
+    puzzles: {
+      name: "Puslespil",
+      description:
+        "Ti korte puslespil: skydebræt, memory, lys ud, kodebryder, mini-sudoku, miner, bogstavrod, talfølge, Hanói og labyrint.",
+    },
+    arcade: {
+      name: "Arcade",
+      description:
+        "Ti ekstra spil: Flap, murbrud, Pong, 2048, Simon, muldvarp, Sokoban, fire på stribe, galgespil og reaktion.",
     },
     "palette": {
       name: "Farvepalette",
@@ -1369,6 +1409,31 @@ export const da: Dictionary = {
       description:
         "Regler, vejledning og tilsyn om dansk arbejdsmiljø. Brugbar for AMR og AMO.",
     },
+    "union-3f": {
+      name: "3F",
+      description:
+        "Fagforening for mange private brancher. Overenskomster og medlemsvejledning.",
+    },
+    "union-hk": {
+      name: "HK",
+      description:
+        "Fagforening for kontor, handel og beslægtede funktionærjobs. Overenskomster og medlemservice.",
+    },
+    "union-foa": {
+      name: "FOA",
+      description:
+        "Fagforening for omsorg, sundhed og beslægtede offentlige og private jobs.",
+    },
+    "union-metal": {
+      name: "Dansk Metal",
+      description:
+        "Metalforbundet. Overenskomster for industri og beslægtede fag.",
+    },
+    "union-tl": {
+      name: "Teknisk Landsforbund",
+      description:
+        "Fagforening for tekniske funktionærer. Overenskomster og medlemsvejledning.",
+    },
     nfa: {
       name: "NFA (nfa.dk)",
       description:
@@ -1523,9 +1588,9 @@ export const da: Dictionary = {
         "Estimer flyttekasser og pakkemateriale ud fra rum eller antal ting.",
     },
     raadighed: {
-      name: "Boliglån-rådighed",
+      name: "Max lån (DTI-skøn)",
       description:
-        "Estimer max lån og månedlig ydelse ud fra indkomst, gæld, rente og løbetid. Ikke bankrådgivning.",
+        "Grov max lån ud fra indkomst, gæld, DTI-grænse, rente og løbetid. Ikke det samme som bankernes rådighedsbeløb, og ikke rådgivning.",
     },
     secretsanta: {
       name: "Hemmelig gave",
@@ -1550,7 +1615,7 @@ export const da: Dictionary = {
     feriedage: {
       name: "Feriedage",
       description:
-        "Hold styr på optjente og resterende feriedage ud fra startdato, årsnorm og brugte dage.",
+        "Simpelt skøn over optjente og resterende feriedage. Ikke en ferielov-beregner.",
     },
     abc: {
       name: "ABC-analyse",
@@ -1620,7 +1685,7 @@ export const da: Dictionary = {
     sikkerhedsrunde: {
       name: "Sikkerhedsrunde",
       description:
-        "Gå en runde med klare spørgsmål om lager, truck, krop, psykisk arbejdsmiljø eller kemi.",
+        "Gå en runde med klare spørgsmål. Vælg fag eller skabelon for lager, byggeri, kontor, handel, industri, omsorg, hotel med mere.",
     },
     amodroftelse: {
       name: "Årlig arbejdsmiljødrøftelse",
@@ -1632,8 +1697,18 @@ export const da: Dictionary = {
       description:
         "Svar på spørgsmål om vægt, hyppighed og stilling. Få en score og konkrete råd.",
     },
+    atregler: {
+      name: "AT-regler efter fag",
+      description:
+        "Korte, vejledende fokuspunkter og officielle links for dit fag. Ikke juridisk rådgivning.",
+    },
+    overenskomst: {
+      name: "Overenskomst-finder",
+      description:
+        "Se hvad der typisk dækkes, åbn officielle forbundssider, og udfyld din egen lønpakke. Ingen indbyggede satser.",
+    },
   },
-  salary: {
+    salary: {
     monthly: "Månedsløn",
     hourly: "Timeløn",
     grossMonthly: "Bruttoløn pr. måned",
@@ -1655,9 +1730,9 @@ export const da: Dictionary = {
     netYear: "Netto pr. år",
     hourlyGross: "Timeløn brutto",
     hourlyNet: "Timeløn netto",
-    effectiveTax: "Effektiv skatteprocent",
+    effectiveTax: "Effektiv skat (AM + A-skat)",
     disclaimer:
-      "Skøn med AM-bidrag og trækprocent ({ruleset}{precision}). Det er ikke Skattestyrelsens beregning og ikke skatterådgivning.",
+      "Skøn med AM-bidrag og trækprocent ({ruleset}{precision}). Egen pension tæller ikke med i den effektive skat. Det er ikke Skattestyrelsens beregning og ikke skatterådgivning.",
     empty: "Udfyld brutto og trækprocent for at se et skøn.",
   },
   loadingMeter: {
@@ -2135,11 +2210,12 @@ export const da: Dictionary = {
     kmHint: "Antal kørte kilometer i den periode du regner på.",
     rate: "Sats (kr/km)",
     rateHint:
-      "Høj sats pr. km. Standard er et typisk 2025-tal; ret det efter aftale eller SKAT.",
+      "Høj sats pr. km. Standard er SKATs skattefri sats for 2026 (3,94 kr). Ret den hvis din aftale er anderledes.",
     threshold: "Grænse (km)",
-    thresholdHint: "Km der opgøres til høj sats før lav sats gælder.",
+    thresholdHint:
+      "Km til høj sats pr. arbejdsgiver pr. år (typisk 20.000). Derefter gælder lav sats.",
     lowRate: "Lav sats (kr/km)",
-    lowRateHint: "Sats pr. km over grænsen.",
+    lowRateHint: "SKAT 2026: 2,28 kr pr. km over grænsen.",
     total: "Samlet godtgørelse",
     simpleLine: "Beregning",
     breakdownHigh: "Høj sats ({km} km)",
@@ -2148,7 +2224,7 @@ export const da: Dictionary = {
     copied: "Kopieret",
     empty: "Angiv gyldig afstand og satser.",
     disclaimer:
-      "Kun til planlægning. Officielle satser ændres årligt. Tjek SKAT eller din arbejdsgiver.",
+      "Kun til planlægning. Standardtallene følger SKATs skattefri satser for 2026. Tjek altid aktuelle satser og regler hos SKAT eller din arbejdsgiver.",
   },
   braendstof: {
     modeLabel: "Energitype",
@@ -2184,7 +2260,7 @@ export const da: Dictionary = {
     liveError: "Kunne ikke hente elpriser. Prøv igen om lidt.",
     liveNow: "Denne time",
     liveNowMissing: "Ingen pris for denne time endnu",
-    liveUsePrice: "Brug i beregneren",
+    liveUsePrice: "Brug spot (uden tariffer)",
     livePast: "Tidligere i dag",
     livePastEmpty: "Ingen tidligere timer i dette udsnit.",
     liveUpcoming: "Kommende timer",
@@ -2202,7 +2278,8 @@ export const da: Dictionary = {
   },
   feriepenge: {
     pay: "Ferieberettiget løn (kr)",
-    payHint: "Løn og andet der tæller med i dit setup.",
+    payHint:
+      "Brug samme periode som du vil have svaret i, fx månedsløn for feriepenge pr. måned, eller årsløn for et årsbeløb.",
     rate: "Sats (%)",
     rateHint: "Ofte 12,5 % i Danmark. Ret hvis din aftale er anderledes.",
     holidayPay: "Estimeret feriepenge",
@@ -2468,7 +2545,7 @@ export const da: Dictionary = {
     years: "År",
     yearsHint: "Periode inflationen gælder over.",
     futureValue: "Nominel værdi senere",
-    purchasingPower: "Købekraft i dag",
+    purchasingPower: "Købekraft senere (nutidskroner)",
     totalInflation: "Samlet inflation",
     copy: "Kopiér",
     copied: "Kopieret",
@@ -2483,7 +2560,7 @@ export const da: Dictionary = {
     perUnit: "pr. enhed",
     copy: "Kopiér",
     copied: "Kopieret",
-    empty: "Angiv pris og mængde større end nul for hvert produkt.",
+    empty: "Angiv mindst ét produkt med pris (≥ 0) og mængde (> 0). Brug samme enhed på alle rækker.",
   },
   ugenummer: {
     date: "Dato",

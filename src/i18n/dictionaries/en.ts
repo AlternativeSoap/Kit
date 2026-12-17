@@ -176,6 +176,11 @@ export const en: Dictionary = {
     scopeSites: "Sites",
     scopeAll: "All",
     scopeLabel: "What to show",
+    categoryLabel: "Category",
+    categoryAll: "All categories",
+    categories: {
+      spil: "Games",
+    },
     open: "Open library",
     openHint: "Browse Kit tools and linked sites",
     emptyFilter: "No tools match that filter.",
@@ -719,7 +724,17 @@ export const en: Dictionary = {
     annotate: {
       name: "Annotate image",
       description:
-        "Mark up a screenshot with pen strokes or a blur box, then download a PNG.",
+        "Mark up a screenshot with pen, highlighter, arrows, text, or blur regions, then download a PNG.",
+    },
+    bgblur: {
+      name: "Background blur",
+      description:
+        "Blur the background while keeping the subject sharp. Same on-device model as background removal.",
+    },
+    meme: {
+      name: "Meme generator",
+      description:
+        "Upload a photo or pick a safe template, add top and bottom text, then download a PNG.",
     },
     exifstrip: {
       name: "Remove image metadata",
@@ -838,7 +853,7 @@ export const en: Dictionary = {
     unnr: {
       name: "UN dangerous goods",
       description:
-        "Look up UN numbers for dangerous goods with class, free quantity, stacking rules, truck stowage, spill response, and handling notes.",
+        "Look up UN numbers with hazard level, transport info, and an incident flow for spills, eyes, skin, drains, pallet tip-overs, and more.",
     },
     matematik: {
       name: "School math pack",
@@ -945,6 +960,31 @@ export const en: Dictionary = {
     coinflip: {
       name: "Coin flip",
       description: "Flip a fair 3D coin. It spins and lands on heads or tails.",
+    },
+    snake: {
+      name: "Snake",
+      description:
+        "Play classic Snake in the browser. Eat dots, avoid walls, and beat your high score.",
+    },
+    runavoid: {
+      name: "Run and avoid",
+      description:
+        "Endless runner: jump over obstacles, pick up speed, and beat your distance record.",
+    },
+    dopamin: {
+      name: "Dopamine clicker",
+      description:
+        "A tiny Cookie Clicker-style game. Click for points, buy a few upgrades, and watch idle income grow.",
+    },
+    puzzles: {
+      name: "Puzzle games",
+      description:
+        "Ten short puzzles: sliding tiles, memory, Lights Out, code breaker, mini sudoku, minesweeper, word scramble, sequences, Tower of Hanoi, and a maze.",
+    },
+    arcade: {
+      name: "Arcade games",
+      description:
+        "Ten more games: Flap, Breakout, Pong, 2048, Simon, whack-a-mole, Sokoban, Connect Four, Hangman, and a reaction timer.",
     },
     "palette": {
       name: "Color palette",
@@ -1205,9 +1245,9 @@ export const en: Dictionary = {
         "Estimate moving boxes and packing materials from rooms or item counts.",
     },
     raadighed: {
-      name: "Mortgage affordability",
+      name: "Max loan (DTI estimate)",
       description:
-        "Estimate max loan and monthly payment from income, debts, rate, and term. Not bank advice.",
+        "Rough max loan from income, debts, DTI limit, rate, and term. Not a Danish bank residual-cash check, and not advice.",
     },
     secretsanta: {
       name: "Secret Santa",
@@ -1232,7 +1272,7 @@ export const en: Dictionary = {
     feriedage: {
       name: "Vacation day tracker",
       description:
-        "Track accrued and remaining vacation days from start date, yearly allowance, and days used.",
+        "Simple estimate of accrued and remaining vacation days. Not a holiday-law calculator.",
     },
     abc: {
       name: "ABC analysis",
@@ -1302,7 +1342,7 @@ export const en: Dictionary = {
     sikkerhedsrunde: {
       name: "Safety walk",
       description:
-        "Walk through clear questions on warehouse, forklift, body strain, mental work life, or chemicals.",
+        "Walk through clear questions. Pick a trade or template for warehouse, construction, office, retail, industry, care, hotel, and more.",
     },
     amodroftelse: {
       name: "Annual health and safety discussion",
@@ -1314,10 +1354,45 @@ export const en: Dictionary = {
       description:
         "Answer questions about weight, frequency, and posture. Get a score and concrete advice.",
     },
+    atregler: {
+      name: "AT rules by trade",
+      description:
+        "Short guiding focus points and official links for your trade. Not legal advice.",
+    },
+    overenskomst: {
+      name: "Collective agreement finder",
+      description:
+        "See what agreements typically cover, open official union pages, and fill in your own pay package. No built-in rates.",
+    },
     at: {
       name: "Danish Working Environment Authority (at.dk)",
       description:
         "Official rules, guidance, and inspections for Danish workplace health and safety.",
+    },
+    "union-3f": {
+      name: "3F",
+      description:
+        "Danish trade union for many private-sector workers. Collective agreements and member guidance.",
+    },
+    "union-hk": {
+      name: "HK",
+      description:
+        "Danish union for office, retail, and related white-collar roles. Agreements and member services.",
+    },
+    "union-foa": {
+      name: "FOA",
+      description:
+        "Danish union for care, health, and related public and private roles.",
+    },
+    "union-metal": {
+      name: "Dansk Metal",
+      description:
+        "Danish metalworkers' union. Collective agreements for industry and related trades.",
+    },
+    "union-tl": {
+      name: "Teknisk Landsforbund",
+      description:
+        "Danish union for technical white-collar staff. Agreements and member guidance.",
     },
     nfa: {
       name: "NFA (nfa.dk)",
@@ -1357,9 +1432,9 @@ export const en: Dictionary = {
     netYear: "Net per year",
     hourlyGross: "Hourly gross",
     hourlyNet: "Hourly net",
-    effectiveTax: "Effective tax rate",
+    effectiveTax: "Effective tax (AM + withholding)",
     disclaimer:
-      "Estimate using labour market contribution and withholding rate ({ruleset}{precision}). This is not the Tax Agency’s calculation and not tax advice.",
+      "Estimate using labour market contribution and withholding rate ({ruleset}{precision}). Employee pension is not counted as tax. This is not the Tax Agency’s calculation and not tax advice.",
     empty: "Enter gross pay and withholding rate to see an estimate.",
   },
   loadingMeter: {
@@ -1837,12 +1912,12 @@ export const en: Dictionary = {
     kmHint: "Kilometers driven in the period you are calculating.",
     rate: "Rate (kr/km)",
     rateHint:
-      "High rate per km. Default is a common 2025-style figure; change it to match your agreement or SKAT.",
+      "High rate per km. Default is SKAT’s 2026 tax-free rate (3.94 kr). Change it if your agreement differs.",
     threshold: "Threshold (km)",
     thresholdHint:
-      "Kilometers counted at the high rate before the low rate applies.",
+      "Kilometers at the high rate per employer per year (typically 20,000). Then the low rate applies.",
     lowRate: "Low rate (kr/km)",
-    lowRateHint: "Rate per km above the threshold.",
+    lowRateHint: "SKAT 2026: 2.28 kr per km above the threshold.",
     total: "Total allowance",
     simpleLine: "Calculation",
     breakdownHigh: "At high rate ({km} km)",
@@ -1851,7 +1926,7 @@ export const en: Dictionary = {
     copied: "Copied",
     empty: "Enter valid distance and rates.",
     disclaimer:
-      "Planning aid only. Official mileage rates change yearly. Check SKAT or your employer for current rules.",
+      "Planning aid only. Defaults follow SKAT’s 2026 tax-free rates. Always check current rates and rules with SKAT or your employer.",
   },
   braendstof: {
     modeLabel: "Energy type",
@@ -1887,7 +1962,7 @@ export const en: Dictionary = {
     liveError: "Could not load electricity prices. Try again in a moment.",
     liveNow: "This hour",
     liveNowMissing: "No price for this hour yet",
-    liveUsePrice: "Use in calculator",
+    liveUsePrice: "Use spot (excl. tariffs)",
     livePast: "Earlier today",
     livePastEmpty: "No earlier hours in this range.",
     liveUpcoming: "Coming hours",
@@ -1906,7 +1981,7 @@ export const en: Dictionary = {
   feriepenge: {
     pay: "Holiday-eligible pay (kr)",
     payHint:
-      "Salary and other pay that counts toward holiday pay in your setup.",
+      "Use the same period you want the answer for, e.g. monthly pay for a monthly estimate, or yearly pay for a yearly amount.",
     rate: "Rate (%)",
     rateHint: "Often 12.5% in Denmark. Change if your agreement differs.",
     holidayPay: "Estimated holiday pay",
@@ -2170,7 +2245,7 @@ export const en: Dictionary = {
     years: "Years",
     yearsHint: "Time over which inflation applies.",
     futureValue: "Nominal value later",
-    purchasingPower: "Purchasing power today",
+    purchasingPower: "Buying power later (today's money)",
     totalInflation: "Cumulative inflation",
     copy: "Copy",
     copied: "Copied",
@@ -2185,7 +2260,7 @@ export const en: Dictionary = {
     perUnit: "per unit",
     copy: "Copy",
     copied: "Copied",
-    empty: "Enter price and quantity greater than zero for each product.",
+    empty: "Enter at least one product with price (≥ 0) and quantity (> 0). Use the same unit on every row.",
   },
   ugenummer: {
     date: "Date",
