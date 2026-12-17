@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { HomeScreenSection } from "@/components/settings/HomeScreenSection";
 import { fieldClass } from "@/components/tools/ui";
 import { useDictionary } from "@/i18n/LanguageProvider";
 import { getToolCopy } from "@/i18n/tools";
@@ -152,6 +153,8 @@ export function SettingsForm() {
           })}
         </div>
       </section>
+
+      <HomeScreenSection />
 
       <section className="mt-10 space-y-3 border-t border-border pt-8">
         <h2 className="text-sm font-medium">{t.pinsTitle}</h2>

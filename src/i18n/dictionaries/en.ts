@@ -69,6 +69,15 @@ export const en: Dictionary = {
     themeLight: "Light",
     themeDark: "Dark",
     themeSystem: "System",
+    homeScreenTitle: "On your home screen",
+    homeScreenHelp:
+      "Kit can sit as an icon on your phone. It is still the website, just easier to open.",
+    homeScreenIos:
+      "On iPhone: open Kit in Safari, tap Share, then Add to Home Screen.",
+    homeScreenAndroid:
+      "On Android: open Kit in Chrome, open the menu, then Add to Home screen or Install app.",
+    homeScreenInstall: "Install Kit",
+    homeScreenInstalled: "Kit is already added on this device.",
     pinsTitle: "Pinned tools",
     pinsHelp: "Pinned tools appear at the top of the empty search list.",
     pinTool: "Pin a tool",

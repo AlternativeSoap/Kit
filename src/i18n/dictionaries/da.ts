@@ -69,6 +69,15 @@ export const da: Dictionary = {
     themeLight: "Lyst",
     themeDark: "Mørkt",
     themeSystem: "System",
+    homeScreenTitle: "På hjemmeskærmen",
+    homeScreenHelp:
+      "Kit kan åbnes som et ikon på telefonen. Det er stadig websitet, bare hurtigere at finde.",
+    homeScreenIos:
+      "På iPhone: åbn Kit i Safari, tryk Del, og vælg Tilføj til hjemmeskærm.",
+    homeScreenAndroid:
+      "På Android: åbn Kit i Chrome, tryk menuen, og vælg Tilføj til hjemmeskærm eller Installer app.",
+    homeScreenInstall: "Installer Kit",
+    homeScreenInstalled: "Kit er allerede tilføjet på denne enhed.",
     pinsTitle: "Fastgjorte værktøjer",
     pinsHelp: "Fastgjorte værktøjer vises øverst i den tomme søgeliste.",
     pinTool: "Fastgør et værktøj",

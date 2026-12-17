@@ -10,6 +10,10 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   // Keep form UI above the on-screen keyboard on supporting browsers.
   interactiveWidget: "resizes-content",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fafaf8" },
+    { media: "(prefers-color-scheme: dark)", color: "#121411" },
+  ],
 };
 
 const geistSans = Geist({
@@ -37,6 +41,18 @@ export const metadata: Metadata = {
     template: "%s · Kit",
   },
   description: "Find the tool you need. Search, open, calculate.",
+  applicationName: "Kit",
+  appleWebApp: {
+    capable: true,
+    title: "Kit",
+    statusBarStyle: "default",
+  },
+  formatDetection: {
+    telephone: false,
+  },
+  other: {
+    "mobile-web-app-capable": "yes",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

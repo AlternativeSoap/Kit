@@ -145,6 +145,12 @@ export type Dictionary = {
     themeLight: string;
     themeDark: string;
     themeSystem: string;
+    homeScreenTitle: string;
+    homeScreenHelp: string;
+    homeScreenIos: string;
+    homeScreenAndroid: string;
+    homeScreenInstall: string;
+    homeScreenInstalled: string;
     pinsTitle: string;
     pinsHelp: string;
     pinTool: string;
