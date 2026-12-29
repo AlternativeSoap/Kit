@@ -399,7 +399,7 @@ export function ArkTool() {
     });
     if (range.r0 === range.r1 && range.c0 === range.c1) return;
     setDoc((prev) => {
-      let cells = { ...prev.cells };
+      const cells = { ...prev.cells };
       // Keep top-left value; clear other cells in the merge.
       for (let r = range.r0; r <= range.r1; r++) {
         for (let c = range.c0; c <= range.c1; c++) {
@@ -444,7 +444,7 @@ export function ArkTool() {
     const c1 = Math.max(sel.col, selEnd.col);
     if (destRow === r0 && destCol === c0) return;
     setDoc((prev) => {
-      let cells = { ...prev.cells };
+      const cells = { ...prev.cells };
       let styles = { ...(prev.styles ?? {}) };
       const payload: Array<{
         dr: number;

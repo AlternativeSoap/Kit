@@ -8,7 +8,6 @@ export class CdnLoadError extends Error {
 }
 
 export function importFromUrl<T>(url: string): Promise<T> {
-  // eslint-disable-next-line @typescript-eslint/no-implied-eval, no-new-func
   const dyn = new Function("u", "return import(u)") as (u: string) => Promise<T>;
   return dyn(url).catch((err: unknown) => {
     throw err instanceof CdnLoadError

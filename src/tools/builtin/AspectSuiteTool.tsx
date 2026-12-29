@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useSuiteTab } from "@/hooks/useSuiteTab";
 import { Segmented } from "@/components/tools/ui";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { ToolPrefill } from "@/tools/prefill";
@@ -23,7 +23,7 @@ export function AspectSuiteTool({
   const start = (TABS as string[]).includes(initial)
     ? (initial as AspectTab)
     : "aspect";
-  const [tab, setTab] = useState<AspectTab>(start);
+  const [tab, setTab] = useSuiteTab("aspect", TABS, start);
 
   return (
     <div className="space-y-6">

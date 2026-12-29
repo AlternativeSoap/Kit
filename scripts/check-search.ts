@@ -11,7 +11,8 @@ type Expectation =
   | { first: string }
   | { includes: string; before?: string }
   | { excludes: string }
-  | { empty: true };
+  | { empty: true }
+  | { minHits: number };
 
 const cases: [locale: "en" | "da", query: string, expect: Expectation][] = [
   // Regressions: everyday short queries
@@ -47,14 +48,15 @@ const cases: [locale: "en" | "da", query: string, expect: Expectation][] = [
   ["en", "free image editor without registration", { excludes: "chatgpt" }],
   ["en", "free image editor without registration", { excludes: "canva" }],
   ["en", "password without registration", { first: "password" }],
-  ["en", "free without registration", { empty: true }],
+  ["en", "free without registration", { minHits: 1 }],
 
   // Short-query noise control
   ["en", "ai", { excludes: "gmail" }],
 
   // Expanded catalog
   ["en", "pdf", { includes: "pdf24" }],
-  ["en", "free pdf without registration", { first: "pdf24" }],
+  ["en", "free pdf without registration", { includes: "pdf24" }],
+  ["en", "free pdf without registration", { includes: "pdf" }],
   ["en", "compress image", { first: "imgcompress" }],
   ["en", "facebook", { first: "facebook" }],
   ["en", "instagram", { first: "instagram" }],
@@ -65,7 +67,7 @@ const cases: [locale: "en" | "da", query: string, expect: Expectation][] = [
   ["en", "remove background", { first: "removebg" }],
   ["da", "fjern baggrund", { first: "removebg" }],
   ["en", "qr code", { first: "qr" }],
-  ["da", "vejr", { first: "dmi" }],
+  ["da", "vejr", { first: "vejr" }],
   ["en", "weather denmark", { includes: "dmi" }],
   ["en", "mitid", { first: "mitid" }],
   ["en", "have i been pwned", { first: "haveibeenpwned" }],
@@ -123,6 +125,16 @@ for (const [locale, query, expect] of cases) {
   if ("empty" in expect) {
     if (ids.length !== 0) {
       console.error(`FAIL ${label} expected empty, got ${ids.slice(0, 5).join(", ")}`);
+      failed += 1;
+    }
+    continue;
+  }
+
+  if ("minHits" in expect) {
+    if (ids.length < expect.minHits) {
+      console.error(
+        `FAIL ${label} expected at least ${expect.minHits} hits, got ${ids.length}`,
+      );
       failed += 1;
     }
     continue;

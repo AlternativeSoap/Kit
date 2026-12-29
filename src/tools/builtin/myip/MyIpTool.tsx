@@ -34,6 +34,9 @@ export function MyIpTool() {
     setLoading(true);
     setError(null);
     try {
+      if (!navigator.onLine) {
+        throw new Error("offline");
+      }
       let ip: string;
       try {
         ip = await fetchIp("https://api64.ipify.org?format=json");

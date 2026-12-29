@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useSuiteTab } from "@/hooks/useSuiteTab";
 import { Segmented } from "@/components/tools/ui";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { ToolPrefill } from "@/tools/prefill";
@@ -24,7 +24,7 @@ export function GrowthSuiteTool({
   const start = (TABS as string[]).includes(initial)
     ? (initial as GrowthTab)
     : "opsparing";
-  const [tab, setTab] = useState<GrowthTab>(start);
+  const [tab, setTab] = useSuiteTab("growth", TABS, start);
 
   const labels: Record<GrowthTab, string> = {
     opsparing: da ? "Opsparing" : "Savings",

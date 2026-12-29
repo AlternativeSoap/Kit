@@ -27,13 +27,15 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
+  const locale = await getRequestLocale();
   const tool = getToolBySlug(slug);
   if (!tool) {
-    return { title: "Not found" };
+    return { title: getDictionary(locale).notFound.title };
   }
+  const copy = getToolCopy(getDictionary(locale), tool.id);
   return {
-    title: tool.name,
-    description: tool.description,
+    title: copy.name,
+    description: copy.description,
   };
 }
 

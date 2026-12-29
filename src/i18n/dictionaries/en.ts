@@ -18,7 +18,8 @@ export const en: Dictionary = {
     pinned: "Pinned",
     pin: "Pin",
     unpin: "Unpin",
-    pinHoldHint: "Hold for 3 seconds to pin",
+    pinHoldHint: "Hold briefly, or tap the star, to pin",
+    pinLimit: "You can keep up to 16 favorites. Remove one to add another.",
     related: "Related",
     suggestions: "Suggestions",
     toolsGroup: "Tools",
@@ -33,6 +34,7 @@ export const en: Dictionary = {
     tryThisHint: "Tap a tool, or type in the search field.",
     tryAnswer: "Get an answer now",
     tryAnswerHint: "Tap an example. The answer appears under the search field.",
+    keyboardHint: "Arrow keys move. Enter opens. Esc clears.",
   },
   intent: {
     calculateVat: "Calculate VAT.",
@@ -45,14 +47,22 @@ export const en: Dictionary = {
     generatePassword: "Generate a password.",
     generateRandom: "Generate a random number.",
     calculateMath: "Calculate an expression.",
-    liveCurrency: "Open official exchange rates.",
-    liveWeather: "Open the official weather service.",
+    liveCurrency: "Open live currency rates.",
+    liveWeather: "Open the weather lookup.",
     recognizeUrl: "Recognized a web address.",
     recognizeColor: "Recognized a color.",
     recognizeJson: "Recognized JSON.",
     recognizeTimestamp: "Recognized a Unix timestamp.",
     recognizeUuid: "Recognized a UUID.",
     recognizeEmail: "Recognized an email address.",
+    calculateMileage: "Calculate mileage allowance.",
+    calculateFuel: "Calculate fuel cost.",
+    calculateLoan: "Calculate a loan.",
+    estimateHolidayPay: "Estimate holiday pay.",
+    estimatePregnancy: "Calculate a due date.",
+    calculateMargin: "Calculate margin.",
+    recognizeJwt: "Recognized a JWT.",
+    recognizeCidr: "Recognized a CIDR network.",
     filterKit: "Show Kit tools only.",
     filterWeb: "Show external sites only.",
     constraintFree: "free",
@@ -107,11 +117,13 @@ export const en: Dictionary = {
     emptyRecent: "No recently viewed tools yet.",
     pinsTitle: "Favorites",
     pinsHelp:
-      "Favorites appear at the top when search is empty. On desktop, tap the star in search results. On phones, hold a result for 3 seconds. Tap the star again to remove.",
+      "Favorites appear at the top when search is empty. Tap the star on a result to pin or unpin it. On phones you can also hold a result briefly.",
     pinTool: "Add favorite",
     shortcutsTitle: "Shortcuts",
     shortcutsHelp:
       "Type a short alias in search to open a tool. Example: pw for Password generator.",
+    shortcutsPhoneHelp:
+      "On a phone, type the alias in the search field on the home screen. Kit opens the tool when the alias matches.",
     alias: "Alias",
     tool: "Tool",
     addShortcut: "Add shortcut",
@@ -121,9 +133,24 @@ export const en: Dictionary = {
     invalidAlias: "Use 1 to 32 characters for the alias.",
     clearTitle: "Clear personal data",
     clearHelp:
-      "Removes shortcuts, pins, recent tools, and local usage data on this device.",
+      "Removes shortcuts, pins, recent tools, language, theme, install prompt choice, and local usage data on this device.",
     clearAction: "Clear Kit data",
     cleared: "Personal data cleared.",
+    clearCounts:
+      "This device currently has {pins}, {shortcuts}, and {recent}.",
+    pinCountOne: "1 favorite",
+    pinCountMany: "{n} favorites",
+    shortcutCountOne: "1 shortcut",
+    shortcutCountMany: "{n} shortcuts",
+    recentCountOne: "1 recently viewed tool",
+    recentCountMany: "{n} recently viewed tools",
+    exportAction: "Export local data",
+    importAction: "Import local data",
+    importFailed: "That file could not be imported. Choose a Kit export file.",
+    importDone: "Local data was imported.",
+    showInstallAgain: "Show install prompt again",
+    resetLanguage: "Reset language",
+    resetTheme: "Reset theme",
     emptyPins: "No favorites yet. Pin a tool from search.",
     emptyShortcuts: "No shortcuts yet.",
     movePinUp: "Move up",
@@ -170,12 +197,12 @@ export const en: Dictionary = {
     unitsCount: "Units",
     availableTime: "Available time",
     randomCaption: "Random whole number from {min} to {max}",
-    liveCurrencyTitle: "Live rates are not calculated here",
+    liveCurrencyTitle: "Open live currency rates",
     liveCurrencyCaption:
-      "Kit does not invent exchange rates. Open Nationalbanken for official figures.",
-    liveWeatherTitle: "Live weather is not calculated here",
+      "Kit can fetch current ECB rates in the currency tool. Confirm official figures with Nationalbanken when needed.",
+    liveWeatherTitle: "Open the weather lookup",
     liveWeatherCaption:
-      "Kit does not invent forecasts. Open DMI for the official Danish weather service.",
+      "Kit can show current temperature and wind. Check DMI for official Danish warnings.",
     open: "Open",
     openWithValues: "Open with values",
     urlHref: "URL",
@@ -220,6 +247,12 @@ export const en: Dictionary = {
       hverdag: "Everyday",
       beregn: "Calculate",
       sundhed: "Health",
+      penge: "Money",
+      tekst: "Text",
+      billede: "Image and PDF",
+      danmark: "Denmark",
+      arbejdsmiljo: "Work environment",
+      kode: "Code",
     },
     open: "Open library",
     openHint: "Browse Kit tools and linked sites",
@@ -231,6 +264,10 @@ export const en: Dictionary = {
     title: "Page not found",
     body: "That tool or page could not be found.",
     back: "Back to search",
+  },
+  offline: {
+    title: "You are offline",
+    body: "Kit can still search tools that are already loaded on this device.",
   },
   external: {
     opensElsewhere:
@@ -386,6 +423,34 @@ export const en: Dictionary = {
       name: "QR code generator",
       description:
         "Create branded QR codes for links, Wi‑Fi, contacts, email, SMS, locations, and events. Colors, logo, PNG and SVG.",
+    },
+    valuta: {
+      name: "Live currency rates",
+      description: "Convert amounts with current ECB rates fetched in the browser.",
+    },
+    vejr: {
+      name: "Weather now",
+      description: "Look up current temperature and wind for a city.",
+    },
+    indkob: {
+      name: "Shopping list",
+      description: "Keep a grocery list on this device and tick items off as you shop.",
+    },
+    todo: {
+      name: "To-do list",
+      description: "Keep a to-do list that stays on this device after restart.",
+    },
+    noter: {
+      name: "Quick notes",
+      description: "Save short notes on this device and search them later.",
+    },
+    qrscan: {
+      name: "QR scanner",
+      description: "Scan a QR code with the camera and copy the text.",
+    },
+    paamindelser: {
+      name: "Reminders",
+      description: "Save reminders on this device and get a browser alert while Kit is open.",
     },
     "qr-code": {
       name: "goQR.me",
@@ -591,7 +656,8 @@ export const en: Dictionary = {
     },
     "mortgage": {
       name: "Mortgage payment",
-      description: "Estimated fixed monthly payment for a mortgage.",
+      description:
+        "Estimate a Danish-style mortgage payment with interest, contribution rate, term, and optional interest-only years.",
     },
     "calorie": {
       name: "Calorie / TDEE estimate",
@@ -624,7 +690,7 @@ export const en: Dictionary = {
     "csvjson": {
       name: "CSV ↔ JSON",
       description:
-        "Convert simple CSV to JSON objects or flatten JSON arrays to CSV. The CSV output opens directly in Excel.",
+        "Opens the CSV and Excel converter so you can convert between CSV and JSON.",
     },
     "lorem": {
       name: "Lorem ipsum",
@@ -733,17 +799,17 @@ export const en: Dictionary = {
         "Convert CSV and JSON with comma or semicolon delimiters, and download SpreadsheetML (.xls) Excel can open.",
     },
     "skriv": {
-      name: "Skriv",
+      name: "Write",
       description:
         "Write documents locally with headings, fonts, colors, lists, and find/replace. A free Word-like editor that stays on your device.",
     },
     "ark": {
-      name: "Ark",
+      name: "Sheet",
       description:
         "A simple local spreadsheet for tables, basic formulas, sort, and CSV or Excel export. For heavy work we still recommend Excel.",
     },
     "dias": {
-      name: "Dias",
+      name: "Slides",
       description:
         "Build simple local slides with text, pictures, colors, and fonts. A free PowerPoint-like deck that stays on your device.",
     },
@@ -882,8 +948,8 @@ export const en: Dictionary = {
       description: "Compare renting and buying over up to 30 years with loan, costs, and equity scenarios.",
     },
     klima: {
-      name: "Climate footprint",
-      description: "Estimate a personal CO₂e footprint from transport, food, and home with visible assumptions.",
+      name: "CO2 footprint",
+      description: "Estimate a personal CO₂e footprint from transport, food, and home. This is not a weather forecast.",
     },
     postnr: {
       name: "Postcodes",
@@ -1093,7 +1159,8 @@ export const en: Dictionary = {
     },
     "invoicesplit": {
       name: "Split invoice",
-      description: "Split a total evenly or by share count.",
+      description:
+        "Opens the tip calculator so you can split a bill between people.",
     },
     "pomodoro": {
       name: "Pomodoro timer",
@@ -1113,7 +1180,8 @@ export const en: Dictionary = {
     },
     "datasize": {
       name: "Data size converter",
-      description: "Convert between B, KB, MB, GB, and TB (1024-based).",
+      description:
+        "Opens the unit converter on data sizes. Convert between B, KB, MB, GB, and TB.",
     },
     "dpi": {
       name: "DPI / print size",
@@ -1165,7 +1233,8 @@ export const en: Dictionary = {
     },
     "tippercent": {
       name: "What percent is tip?",
-      description: "Find which tip percent a tip amount is of the bill.",
+      description:
+        "Opens the tip calculator so you can find the tip percent of a bill.",
     },
     "screenres": {
       name: "Screen resolution helper",
@@ -1178,6 +1247,297 @@ export const en: Dictionary = {
     valutakurser: {
       name: "Nationalbanken: Exchange rates",
       description: "Official exchange rates from Danmarks Nationalbank.",
+    },
+    chatgpt: {
+      name: "ChatGPT",
+      description: "OpenAI’s AI assistant for chat, writing, and problem solving.",
+    },
+    claude: {
+      name: "Claude",
+      description: "Anthropic’s AI assistant for writing, analysis, and coding.",
+    },
+    gemini: {
+      name: "Google Gemini",
+      description: "Google’s AI assistant across search, docs, and chat.",
+    },
+    perplexity: {
+      name: "Perplexity",
+      description: "AI search with cited answers.",
+    },
+    gmail: {
+      name: "Gmail",
+      description: "Google email.",
+    },
+    "google-maps": {
+      name: "Google Maps",
+      description: "Maps, directions, and places.",
+    },
+    "google-translate": {
+      name: "Google Translate",
+      description: "Translate text and websites.",
+    },
+    wikipedia: {
+      name: "Wikipedia",
+      description: "Free encyclopedia.",
+    },
+    "google-docs": {
+      name: "Google Docs",
+      description: "Write and share documents online.",
+    },
+    "google-sheets": {
+      name: "Google Sheets",
+      description: "Spreadsheets in the browser.",
+    },
+    "google-drive": {
+      name: "Google Drive",
+      description: "Cloud file storage from Google.",
+    },
+    notion: {
+      name: "Notion",
+      description: "Notes, docs, and wikis in one workspace.",
+    },
+    outlook: {
+      name: "Outlook",
+      description: "Microsoft email and calendar.",
+    },
+    office: {
+      name: "Microsoft 365",
+      description: "Word, Excel, PowerPoint and more in the browser.",
+    },
+    borgerdk: {
+      name: "borger.dk",
+      description: "Danish public self-service for citizens.",
+    },
+    eboks: {
+      name: "e-Boks",
+      description: "Digital post from authorities and companies in Denmark.",
+    },
+    rejseplanen: {
+      name: "Rejseplanen",
+      description: "Public transport journey planner for Denmark.",
+    },
+    dsb: {
+      name: "DSB",
+      description: "Danish train tickets and travel information.",
+    },
+    canva: {
+      name: "Canva",
+      description: "Design graphics, presentations, and social posts.",
+    },
+    deepl: {
+      name: "DeepL",
+      description: "High-quality translation.",
+    },
+    github: {
+      name: "GitHub",
+      description: "Code hosting and collaboration.",
+    },
+    stackoverflow: {
+      name: "Stack Overflow",
+      description: "Programming Q&A.",
+    },
+    copilot: {
+      name: "Microsoft Copilot",
+      description: "Microsoft’s AI assistant in the browser.",
+    },
+    grammarly: {
+      name: "Grammarly",
+      description: "Writing help for grammar, clarity, and tone.",
+    },
+    ilovepdf: {
+      name: "iLovePDF",
+      description: "Merge, split, compress, and convert PDF files online.",
+    },
+    pdf24: {
+      name: "PDF24 Tools",
+      description: "Free online PDF tools for merge, compress, and convert.",
+    },
+    smallpdf: {
+      name: "Smallpdf",
+      description: "Online PDF converter and compressor.",
+    },
+    squoosh: {
+      name: "Squoosh",
+      description: "Compress and convert images in the browser. No upload account needed.",
+    },
+    tinypng: {
+      name: "TinyPNG",
+      description: "Compress PNG and JPEG images online.",
+    },
+    removebg: {
+      name: "remove.bg",
+      description: "Remove image backgrounds online.",
+    },
+    wetransfer: {
+      name: "WeTransfer",
+      description: "Send large files with a link.",
+    },
+    figma: {
+      name: "Figma",
+      description: "Design interfaces and prototypes in the browser.",
+    },
+    excalidraw: {
+      name: "Excalidraw",
+      description: "Hand-drawn style diagrams in the browser. Works without an account.",
+    },
+    coolors: {
+      name: "Coolors",
+      description: "Generate color palettes.",
+    },
+    mdn: {
+      name: "MDN Web Docs",
+      description: "Documentation for HTML, CSS, JavaScript, and the web platform.",
+    },
+    regex101: {
+      name: "Regex101",
+      description:
+        "Build and test regular expressions with explanations and multiple flavors.",
+    },
+    jsonformatter: {
+      name: "JSON Formatter",
+      description:
+        "Format and validate JSON in the browser with more views and options.",
+    },
+    codepen: {
+      name: "CodePen",
+      description: "Front-end playground for HTML, CSS, and JavaScript.",
+    },
+    npm: {
+      name: "npm",
+      description: "JavaScript package registry.",
+    },
+    "google-calendar": {
+      name: "Google Calendar",
+      description: "Calendar and scheduling from Google.",
+    },
+    "google-meet": {
+      name: "Google Meet",
+      description: "Video meetings in the browser.",
+    },
+    zoom: {
+      name: "Zoom",
+      description: "Video meetings and webinars.",
+    },
+    teams: {
+      name: "Microsoft Teams",
+      description: "Chat, meetings, and collaboration from Microsoft.",
+    },
+    slack: {
+      name: "Slack",
+      description: "Team chat and channels.",
+    },
+    discord: {
+      name: "Discord",
+      description: "Voice, video, and text chat for communities.",
+    },
+    "whatsapp-web": {
+      name: "WhatsApp Web",
+      description: "WhatsApp in the browser.",
+    },
+    youtube: {
+      name: "YouTube",
+      description: "Watch and upload videos.",
+    },
+    spotify: {
+      name: "Spotify",
+      description: "Music and podcasts.",
+    },
+    reddit: {
+      name: "Reddit",
+      description: "Community forums and discussions.",
+    },
+    linkedin: {
+      name: "LinkedIn",
+      description: "Professional network and job search.",
+    },
+    unsplash: {
+      name: "Unsplash",
+      description: "Free photos for projects and presentations.",
+    },
+    pexels: {
+      name: "Pexels",
+      description: "Free stock photos and videos.",
+    },
+    haveibeenpwned: {
+      name: "Have I Been Pwned",
+      description: "Check whether your email appears in known data breaches.",
+    },
+    bitwarden: {
+      name: "Bitwarden",
+      description: "Open-source password manager.",
+    },
+    duckduckgo: {
+      name: "DuckDuckGo",
+      description: "Search engine with a focus on privacy.",
+    },
+    archive: {
+      name: "Internet Archive",
+      description: "Digital library and Wayback Machine snapshots.",
+    },
+    desmos: {
+      name: "Desmos",
+      description: "Graphing calculator in the browser.",
+    },
+    wolframalpha: {
+      name: "Wolfram Alpha",
+      description: "Computational knowledge engine for math and facts.",
+    },
+    "google-flights": {
+      name: "Google Flights",
+      description: "Compare flight prices and times.",
+    },
+    momondo: {
+      name: "Momondo",
+      description: "Compare flights, hotels, and cars.",
+    },
+    booking: {
+      name: "Booking.com",
+      description: "Find and book hotels and stays.",
+    },
+    yr: {
+      name: "YR Weather",
+      description: "Weather forecasts from the Norwegian Meteorological Institute.",
+    },
+    dmi: {
+      name: "DMI",
+      description: "Danish weather service forecasts and warnings.",
+    },
+    skat: {
+      name: "skat.dk",
+      description: "Danish Tax Agency self-service and information.",
+    },
+    virk: {
+      name: "Virk.dk",
+      description: "Danish business self-service and company information.",
+    },
+    sundhed: {
+      name: "sundhed.dk",
+      description: "Danish health portal for citizens.",
+    },
+    mitid: {
+      name: "MitID",
+      description:
+        "Danish digital ID for logging in to public and private services.",
+    },
+    krak: {
+      name: "Krak",
+      description: "Danish maps, routes, and business directory.",
+    },
+    jobindex: {
+      name: "Jobindex",
+      description: "Danish job board.",
+    },
+    postnord: {
+      name: "PostNord",
+      description: "Track parcels and postage in Denmark.",
+    },
+    dr: {
+      name: "DR",
+      description: "Danish Broadcasting Corporation news and TV.",
+    },
+    tinyurl: {
+      name: "TinyURL",
+      description: "Shorten long links.",
     },
     photopea: {
       name: "Photopea",
@@ -1475,7 +1835,7 @@ export const en: Dictionary = {
     hourlyNet: "Hourly net",
     effectiveTax: "Effective tax (AM + withholding)",
     disclaimer:
-      "Estimate using labour market contribution and withholding rate ({ruleset}{precision}). Employee pension is not counted as tax. This is not the Tax Agency’s calculation and not tax advice.",
+      "Estimate using labour market contribution and withholding rate ({ruleset}{precision}). The year in the ruleset is the Kit table year. Employee pension, deductions, commuting, and local special rules are not included. This is not the Tax Agency’s calculation and not tax advice. Confirm figures on skat.dk.",
     empty: "Enter gross pay and withholding rate to see an estimate.",
   },
   loadingMeter: {
@@ -1995,7 +2355,7 @@ export const en: Dictionary = {
       "Spot electricity by the hour for Denmark, plus links for current 95 and diesel pump prices. Spot power is the wholesale day-ahead price before grid fees, taxes, and your supplier markup.",
     liveElectricTitle: "Electricity (spot)",
     liveElectricHint:
-      "Hourly average from 15-minute day-ahead prices. Use it as a guide for when power is cheaper.",
+      "Hourly average from 15-minute day-ahead prices for today and tomorrow, when published. Kit does not keep a longer electricity or gas history. Use it as a guide for when power is cheaper.",
     liveAreaLabel: "Price area",
     liveAreaWest: "DK1 West",
     liveAreaEast: "DK2 East",
@@ -2008,7 +2368,7 @@ export const en: Dictionary = {
     livePastEmpty: "No earlier hours in this range.",
     liveUpcoming: "Coming hours",
     liveUpcomingEmpty: "No upcoming hours published yet.",
-    liveSource: "Source: Energi Data Service (DayAheadPrices).",
+    liveSource: "Source: Energi Data Service (DayAheadPrices). Prices shown are for the fetched day, not a standing tariff.",
     liveFuelTitle: "95 and diesel",
     liveFuelBody:
       "Pump prices for petrol 95 and diesel change by station and are not published as a free hourly feed. Check a price board for what you will pay now.",

@@ -103,7 +103,7 @@ export function PostnrMap({ country, selected, nearby, da }: Props) {
 
   useEffect(() => {
     paint();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [selected, nearby, country.center, country.zoom]);
 
   return (

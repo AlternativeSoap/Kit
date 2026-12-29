@@ -277,7 +277,7 @@ export function LibraryCatalog() {
         </p>
       </header>
 
-      <div className="mb-8 space-y-4">
+      <div className="sticky top-[var(--kit-chrome-offset)] z-20 mb-8 space-y-4 bg-background/95 py-2 backdrop-blur">
         <FilterChips
           label={t.scopeLabel}
           value={effectiveScope}

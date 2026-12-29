@@ -154,7 +154,7 @@ export function PostnrTool({ prefill }: { prefill?: ToolPrefill } = {}) {
       window.clearTimeout(t);
     };
     // intentionally omit selected to avoid re-fetch loops
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [countryId, query, localResults]);
 
   function selectRow(row: PostnrRow) {
@@ -384,8 +384,8 @@ export function PostnrTool({ prefill }: { prefill?: ToolPrefill } = {}) {
 
       <p className="text-xs text-muted">
         {da
-          ? "Indbyggertal er omtrentlige by-/områdeestimater, ikke officielle postnummerstatistikker. Live-opslag dækker hele landet via GeoNames. Fulde nationale registre er for store til at ligge i appen."
-          : "Population figures are approximate city/area estimates, not official postcode statistics. Live lookup covers the whole country via GeoNames. Full national registers are too large to ship in the app."}
+          ? "Datasæt i appen er et udsnit. Live-opslag dækker flere lande. Sidst samlet til Kit: 2026. Indbyggertal er omtrentlige."
+          : "The in-app dataset is a subset. Live lookup covers more countries. Last compiled for Kit: 2026. Population figures are approximate."}
       </p>
     </div>
   );

@@ -12,8 +12,6 @@ export type TimestampAnswer = {
 
 const LABELED =
   /^(?:unix(?:\s+timestamp)?|timestamp|epoch)\s+(\d{10,13})$/i;
-const BARE = /^(\d{10,13})$/;
-
 function interpret(raw: string): TimestampAnswer | null {
   const input = Number(raw);
   if (!Number.isFinite(input) || !Number.isInteger(input)) return null;
@@ -44,7 +42,7 @@ export function parseTimestamp(query: string): TimestampAnswer | null {
   const trimmed = query.trim();
   const labeled = LABELED.exec(trimmed);
   if (labeled) return interpret(labeled[1]!);
-  const bare = BARE.exec(trimmed);
-  if (bare) return interpret(bare[1]!);
+  // Bare 10–13 digit numbers steal focus from tool search (phone numbers,
+  // order ids). Require an explicit unix/timestamp/epoch label.
   return null;
 }

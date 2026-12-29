@@ -195,29 +195,50 @@ export const SIMPLE_TOOL_DEFS: SimpleToolDef[] = [
     id: "mortgage",
     nameEn: "Mortgage payment",
     nameDa: "Boliglån ydelse",
-    descriptionEn: "Estimated fixed monthly payment for a mortgage.",
-    descriptionDa: "Estimeret fast månedlig ydelse på et boliglån.",
-    aliases: ["mortgage", "home loan", "boliglån", "huslån", "repayment"],
+    descriptionEn:
+      "Estimate a Danish-style mortgage payment with interest, contribution rate, term, and optional interest-only years.",
+    descriptionDa:
+      "Anslå en dansk boliglånsydelse med rente, bidragssats, løbetid og valgfri afdragsfrihed.",
+    aliases: ["mortgage", "home loan", "boliglån", "huslån", "repayment", "realkredit"],
     intents: ["mortgage", "loan", "bolig"],
     tags: ["finance"],
     popularity: 90,
     fields: [
       { key: "principal", labelEn: "Loan amount", labelDa: "Lånebeløb", defaultValue: "2000000" },
       { key: "rate", labelEn: "Annual rate (%)", labelDa: "Årlig rente (%)", defaultValue: "4" },
+      { key: "bidrag", labelEn: "Contribution rate (%)", labelDa: "Bidragssats (%)", defaultValue: "0.8" },
       { key: "years", labelEn: "Years", labelDa: "År", defaultValue: "30" },
+      { key: "interestOnly", labelEn: "Interest-only years", labelDa: "Afdragsfri år", defaultValue: "0" },
     ],
     compute: (v) => {
       const P = num(v.principal);
       const annual = num(v.rate);
+      const bidrag = num(v.bidrag) ?? 0;
       const years = num(v.years);
+      const interestOnly = Math.max(0, num(v.interestOnly) ?? 0);
       if (P === undefined || annual === undefined || years === undefined || years <= 0) return null;
       const r = annual / 100 / 12;
       const n = years * 12;
-      const payment = r === 0 ? P / n : (P * r * (1 + r) ** n) / ((1 + r) ** n - 1);
+      const amortMonths = Math.max(1, n - Math.round(interestOnly * 12));
+      const payment = r === 0 ? P / amortMonths : (P * r * (1 + r) ** amortMonths) / ((1 + r) ** amortMonths - 1);
+      const bidragMonth = (P * (bidrag / 100)) / 12;
+      const ydelse = (interestOnly > 0 ? P * r : payment) + bidragMonth;
+      const totalInterest = payment * amortMonths - P + (interestOnly > 0 ? P * r * Math.round(interestOnly * 12) : 0);
+      const totalBidrag = bidragMonth * n;
+      const totalPaid = P + totalInterest + totalBidrag;
+      const aop = years > 0 ? ((totalPaid / P - 1) / years) * 100 : 0;
       return [
-        { labelEn: "Monthly payment", labelDa: "Månedlig ydelse", value: round(payment, 2) },
-        { labelEn: "Total paid", labelDa: "Samlet betalt", value: round(payment * n, 2) },
-        { labelEn: "Total interest", labelDa: "Samlet rente", value: round(payment * n - P, 2) },
+        { labelEn: "Monthly payment incl. contribution", labelDa: "Månedlig ydelse inkl. bidrag", value: round(ydelse, 2) },
+        { labelEn: "Of which contribution", labelDa: "Heraf bidrag", value: round(bidragMonth, 2) },
+        { labelEn: "Total paid", labelDa: "Samlet betalt", value: round(totalPaid, 2) },
+        { labelEn: "Total interest", labelDa: "Samlet rente", value: round(totalInterest, 2) },
+        { labelEn: "Simple ÅOP estimate (%)", labelDa: "Enkelt ÅOP-skøn (%)", value: round(aop, 2) },
+        {
+          labelEn: "Note",
+          labelDa: "Bemærkning",
+          value: "This is not a loan offer. Fees, courses, and tax effects are omitted.",
+          valueDa: "Dette er ikke et lånetilbud. Gebyrer, kurser og skat er ikke med.",
+        },
       ];
     },
   },
@@ -533,8 +554,8 @@ export const SIMPLE_TOOL_DEFS: SimpleToolDef[] = [
     id: "csvjson",
     nameEn: "CSV ↔ JSON",
     nameDa: "CSV ↔ JSON",
-    descriptionEn: "Convert simple CSV to JSON objects or flatten JSON arrays to CSV.",
-    descriptionDa: "Konvertér simpel CSV til JSON eller JSON-arrays til CSV.",
+    descriptionEn: "Opens the CSV and Excel converter to turn CSV into JSON or JSON into CSV.",
+    descriptionDa: "Åbner CSV- og Excel-værktøjet, så du kan konvertere mellem CSV og JSON.",
     aliases: ["csv to json", "json to csv", "csv"],
     intents: ["csv", "json", "convert"],
     tags: ["dev", "data"],
@@ -1217,8 +1238,8 @@ export const SIMPLE_TOOL_DEFS: SimpleToolDef[] = [
     id: "invoicesplit",
     nameEn: "Split invoice",
     nameDa: "Del regning",
-    descriptionEn: "Split a total evenly or by share count.",
-    descriptionDa: "Del et beløb ligeligt mellem antal personer.",
+    descriptionEn: "Opens the tip calculator so you can split a bill between people.",
+    descriptionDa: "Åbner drikkepengeberegneren, så du kan dele en regning mellem flere.",
     aliases: ["split bill", "split invoice", "del regning"],
     intents: ["split", "invoice", "bill"],
     tags: ["finance"],
@@ -1389,8 +1410,8 @@ export const SIMPLE_TOOL_DEFS: SimpleToolDef[] = [
     id: "datasize",
     nameEn: "Data size converter",
     nameDa: "Datasize-omregner",
-    descriptionEn: "Convert between B, KB, MB, GB, and TB (1024-based).",
-    descriptionDa: "Omregn mellem B, KB, MB, GB og TB (1024-baseret).",
+    descriptionEn: "Opens the unit converter on data sizes: B, KB, MB, GB, and TB.",
+    descriptionDa: "Åbner enhedsomregneren på datastørrelser: B, KB, MB, GB og TB.",
     aliases: ["mb to gb", "data size", "bytes", "kilobyte"],
     intents: ["convert", "bytes", "data"],
     tags: ["dev", "convert"],
@@ -1796,8 +1817,8 @@ export const SIMPLE_TOOL_DEFS: SimpleToolDef[] = [
     id: "tippercent",
     nameEn: "What percent is tip?",
     nameDa: "Hvor mange procent er tip?",
-    descriptionEn: "Find which tip percent a tip amount is of the bill.",
-    descriptionDa: "Find hvilken tipprocent et tipbeløb er af regningen.",
+    descriptionEn: "Opens the tip calculator so you can find the tip percent of a bill.",
+    descriptionDa: "Åbner drikkepengeberegneren, så du kan finde tipprocenten af en regning.",
     aliases: ["tip percent", "tip %", "drikkepenge procent"],
     intents: ["tip", "percent"],
     tags: ["finance"],
@@ -2434,6 +2455,7 @@ export const SIMPLE_TOOL_DEFS: SimpleToolDef[] = [
       if (!lines.length) return null;
       return [
         { labelEn: "Scaled recipe", labelDa: "Skaleret opskrift", value: lines.join("\n") },
+        { labelEn: "Shopping list", labelDa: "Indkøbsliste", value: lines.join("\n") },
         { labelEn: "Factor", labelDa: "Faktor", value: round(factor, 3), numeric: true },
       ];
     },
@@ -2442,8 +2464,8 @@ export const SIMPLE_TOOL_DEFS: SimpleToolDef[] = [
     id: "currencyapprox",
     nameEn: "Quick currency convert",
     nameDa: "Hurtig valutaomregning",
-    descriptionEn: "Convert an amount with a rate you provide (for offline estimates).",
-    descriptionDa: "Omregn et beløb med en kurs du selv angiver (til hurtige overslag).",
+    descriptionEn: "Convert an amount with the current ECB rate. You can still edit the rate.",
+    descriptionDa: "Omregn et beløb med den aktuelle ECB-kurs. Du kan rette kursen selv.",
     aliases: ["currency convert", "exchange calc", "valutaomregner", "kurs"],
     intents: ["currency", "convert", "exchange"],
     tags: ["finance", "everyday"],
@@ -2456,8 +2478,8 @@ export const SIMPLE_TOOL_DEFS: SimpleToolDef[] = [
         labelDa: "Kurs (1 fra = ? til)",
         kind: "number",
         defaultValue: "7.45",
-        hintEn: "Example: 1 EUR = 7.45 DKK.",
-        hintDa: "Eksempel: 1 EUR = 7,45 DKK.",
+        hintEn: "Kit fills the current ECB rate. You can still edit the number.",
+        hintDa: "Kit udfylder den aktuelle ECB-kurs. Du kan rette tallet selv.",
       },
       { key: "from", labelEn: "From currency", labelDa: "Fra valuta", defaultValue: "EUR" },
       { key: "to", labelEn: "To currency", labelDa: "Til valuta", defaultValue: "DKK" },
@@ -3280,8 +3302,8 @@ export const SIMPLE_TOOL_DEFS: SimpleToolDef[] = [
     id: "temperature",
     nameEn: "Temperature convert",
     nameDa: "Temperatur-omregner",
-    descriptionEn: "Convert between Celsius, Fahrenheit, and Kelvin.",
-    descriptionDa: "Omregn mellem Celsius, Fahrenheit og Kelvin.",
+    descriptionEn: "Opens the unit converter for Celsius, Fahrenheit, and Kelvin.",
+    descriptionDa: "Åbner enhedsomregneren til Celsius, Fahrenheit og Kelvin.",
     aliases: ["celsius", "fahrenheit", "kelvin", "temperatur"],
     intents: ["convert", "temperature"],
     tags: ["everyday", "convert"],
@@ -3323,8 +3345,8 @@ export const SIMPLE_TOOL_DEFS: SimpleToolDef[] = [
     id: "speedconvert",
     nameEn: "Speed convert",
     nameDa: "Hastigheds-omregner",
-    descriptionEn: "Convert between km/h, mph, and m/s.",
-    descriptionDa: "Omregn mellem km/t, mph og m/s.",
+    descriptionEn: "Opens the unit converter for km/h, mph, and m/s.",
+    descriptionDa: "Åbner enhedsomregneren til km/t, mph og m/s.",
     aliases: ["kmh to mph", "speed converter", "hastighed", "km/t"],
     intents: ["convert", "speed"],
     tags: ["everyday", "convert"],
@@ -3361,8 +3383,8 @@ export const SIMPLE_TOOL_DEFS: SimpleToolDef[] = [
     id: "lengthconvert",
     nameEn: "Length convert",
     nameDa: "Længde-omregner",
-    descriptionEn: "Convert between meters, kilometers, feet, and miles.",
-    descriptionDa: "Omregn mellem meter, kilometer, fod og miles.",
+    descriptionEn: "Opens the unit converter for meters, kilometers, feet, and miles.",
+    descriptionDa: "Åbner enhedsomregneren til meter, kilometer, fod og miles.",
     aliases: ["meters to feet", "km to miles", "længde", "meter fod"],
     intents: ["convert", "length"],
     tags: ["everyday", "convert"],
@@ -3400,8 +3422,8 @@ export const SIMPLE_TOOL_DEFS: SimpleToolDef[] = [
     id: "weightconvert",
     nameEn: "Weight convert",
     nameDa: "Vægt-omregner",
-    descriptionEn: "Convert between kilograms, grams, pounds, and ounces.",
-    descriptionDa: "Omregn mellem kilogram, gram, pounds og ounces.",
+    descriptionEn: "Opens the unit converter for kilograms, grams, pounds, and ounces.",
+    descriptionDa: "Åbner enhedsomregneren til kilogram, gram, pounds og ounces.",
     aliases: ["kg to lb", "pounds", "vægtomregner", "kilo gram"],
     intents: ["convert", "weight"],
     tags: ["everyday", "convert"],

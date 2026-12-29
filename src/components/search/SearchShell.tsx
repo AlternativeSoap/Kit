@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import {
   useCallback,
-  useDeferredValue,
   useEffect,
   useMemo,
   useRef,
@@ -24,6 +23,7 @@ import {
   getExcludedIds,
   getLastOpenedToolId,
   getPinnedSlugs,
+  pinLimitReached,
   getUsageCounts,
   setLastOpenedToolId,
   setLastSearchMatch,
@@ -189,10 +189,9 @@ export function SearchShell({
   }, []);
 
   const trimmed = query.trim();
-  // Keep the input snappy; defer the heavy catalog score/answer work.
-  const deferredQuery = useDeferredValue(query);
-  const deferredTrimmed = deferredQuery.trim();
-  const searchPending = deferredTrimmed !== trimmed;
+  // Keep Enter and tap on the same query the person just typed.
+  const deferredTrimmed = trimmed;
+  const searchPending = false;
 
   const shortcutHit = useMemo(() => {
     void shortcutTick;
@@ -308,6 +307,22 @@ export function SearchShell({
     const t = window.setTimeout(warm, 600);
     return () => window.clearTimeout(t);
   }, []);
+
+  useEffect(() => {
+    if (!deferredTrimmed) return;
+    if (hits.length > 0 || contentHits.length > 0 || answerSpec) return;
+    try {
+      const raw = localStorage.getItem("kit:empty-searches");
+      const list = raw ? (JSON.parse(raw) as string[]) : [];
+      const next = [
+        deferredTrimmed,
+        ...list.filter((item) => item !== deferredTrimmed),
+      ].slice(0, 20);
+      localStorage.setItem("kit:empty-searches", JSON.stringify(next));
+    } catch {
+      // Local notes only. Nothing is sent off the device.
+    }
+  }, [deferredTrimmed, hits.length, contentHits.length, answerSpec]);
 
   const answer = useMemo(() => {
     if (!answerSpec) return null;
@@ -578,11 +593,22 @@ export function SearchShell({
     [],
   );
 
-  const toggleFavorite = useCallback((tool: ToolDefinition) => {
-    if (tool.kind !== "builtin") return;
-    window.clearTimeout(blurTimer.current);
-    setPinnedSlugs(togglePin(tool.slug));
-  }, []);
+  const [pinNotice, setPinNotice] = useState<string | null>(null);
+  const toggleFavorite = useCallback(
+    (tool: ToolDefinition) => {
+      if (tool.kind !== "builtin") return;
+      window.clearTimeout(blurTimer.current);
+      const already = pinnedSlugs.includes(tool.slug);
+      if (!already && pinLimitReached()) {
+        setPinNotice(dictionary.search.pinLimit);
+        window.setTimeout(() => setPinNotice(null), 2400);
+        return;
+      }
+      setPinnedSlugs(togglePin(tool.slug));
+      setPinNotice(null);
+    },
+    [dictionary.search.pinLimit, pinnedSlugs],
+  );
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     const mod = event.ctrlKey || event.metaKey;
@@ -707,9 +733,7 @@ export function SearchShell({
   }, [showPanel, closePanel]);
 
   const panelSuggestions =
-    querySuggestions.length > 0 && trimmed && !answer
-      ? querySuggestions
-      : [];
+    querySuggestions.length > 0 && trimmed ? querySuggestions : [];
 
   return (
     <div
@@ -740,8 +764,6 @@ export function SearchShell({
             window.clearTimeout(blurTimer.current);
             setPinnedSlugs(getPinnedSlugs());
             setShortcutTick((value) => value + 1);
-            // Desktop home keeps the empty field quiet; phones open recent/pins.
-            if (variant === "home" && !query.trim() && !isPhone) return;
             setOpen(true);
           }}
           onBlur={(event) => {
@@ -763,6 +785,9 @@ export function SearchShell({
             }, 200);
           }}
           onKeyDown={onKeyDown}
+          activeDescendant={
+            showPanel ? `kit-suggest-item-${activeIndex}` : undefined
+          }
           placeholder={
             variant === "compact"
               ? dictionary.search.placeholderCompact
@@ -773,6 +798,16 @@ export function SearchShell({
       {pasteMessage ? (
         <p className="pointer-events-none absolute left-0 right-0 top-full z-50 mt-1 px-1 text-xs text-muted">
           {pasteMessage}
+        </p>
+      ) : null}
+      {pinNotice ? (
+        <p className="mt-2 px-1 text-sm text-muted" role="status">
+          {pinNotice}
+        </p>
+      ) : null}
+      {variant === "home" ? (
+        <p className="mt-2 hidden px-1 text-xs text-muted sm:block">
+          {dictionary.search.keyboardHint}
         </p>
       ) : null}
       {debugInfo ? (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useSuiteTab } from "@/hooks/useSuiteTab";
 import { Segmented } from "@/components/tools/ui";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { ToolPrefill } from "@/tools/prefill";
@@ -36,7 +36,7 @@ export function HealthSuiteTool({
   const start = (TABS as string[]).includes(initial)
     ? (initial as HealthTab)
     : "bmi";
-  const [tab, setTab] = useState<HealthTab>(start);
+  const [tab, setTab] = useSuiteTab("health", TABS, start);
 
   const labels: Record<HealthTab, string> = {
     bmi: "BMI",

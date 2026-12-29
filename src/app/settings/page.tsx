@@ -5,10 +5,15 @@ import { ToolChrome } from "@/components/tools/ToolChrome";
 import { LocaleGate } from "@/i18n/LanguageProvider";
 import { getRequestLocale } from "@/i18n/serverLocale";
 
-export const metadata: Metadata = {
-  title: "Settings",
-  description: "Pins, hidden tools, shortcuts, and local Kit data on this device.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  const { getDictionary } = await import("@/i18n/dictionaries");
+  const dictionary = getDictionary(locale);
+  return {
+    title: dictionary.personal.title,
+    description: dictionary.personal.description,
+  };
+}
 
 export default function SettingsPage() {
   return (

@@ -724,8 +724,8 @@ export function ErnaringTool() {
     <div className="kit-tool mx-auto max-w-3xl space-y-5">
       <p className="text-sm leading-relaxed text-muted">
         {da
-          ? "Søg i en kurateret madliste med estimerede næringsværdier pr. 100 g. Tilføj portioner til bakken og se live makroer. Tallene er omtrentlige."
-          : "Search a curated food list with estimated nutrients per 100 g. Add portions to the tray and see live macros. Values are approximate."}
+          ? "Søg i en kurateret madliste med estimerede næringsværdier pr. 100 g. Kilde: omtrentlige gennemsnit samlet til Kit i 2026. Tallene er ikke laboratoriemålinger."
+          : "Search a curated food list with estimated nutrients per 100 g. Source: approximate averages compiled for Kit in 2026. Values are not laboratory measurements."}
       </p>
 
       <section className="kit-tool-panel space-y-4 p-4 sm:p-5">

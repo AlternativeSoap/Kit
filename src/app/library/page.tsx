@@ -5,10 +5,15 @@ import { ToolChrome } from "@/components/tools/ToolChrome";
 import { LocaleGate } from "@/i18n/LanguageProvider";
 import { getRequestLocale } from "@/i18n/serverLocale";
 
-export const metadata: Metadata = {
-  title: "Library",
-  description: "Browse every Kit tool and linked site.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  const { getDictionary } = await import("@/i18n/dictionaries");
+  const dictionary = getDictionary(locale);
+  return {
+    title: dictionary.library.title,
+    description: dictionary.library.metaDescription,
+  };
+}
 
 export default function LibraryPage() {
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useSuiteTab } from "@/hooks/useSuiteTab";
 import { Segmented } from "@/components/tools/ui";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { ToolPrefill } from "@/tools/prefill";
@@ -39,7 +39,7 @@ export function TimeSuiteTool({
   const start = (TABS as string[]).includes(initial)
     ? (initial as TimeTab)
     : "countdown";
-  const [tab, setTab] = useState<TimeTab>(start);
+  const [tab, setTab] = useSuiteTab("time", TABS, start);
 
   const labels: Record<TimeTab, string> = {
     countdown: da ? "Nedtælling" : "Countdown",

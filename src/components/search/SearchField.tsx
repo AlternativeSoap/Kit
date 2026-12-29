@@ -14,6 +14,7 @@ type SearchFieldProps = {
   compact?: boolean;
   id?: string;
   expanded?: boolean;
+  activeDescendant?: string;
 };
 
 export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
@@ -29,6 +30,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
       compact = false,
       id = "kit-search",
       expanded = false,
+      activeDescendant,
     },
     ref,
   ) {
@@ -62,6 +64,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
             aria-autocomplete="list"
             aria-controls="kit-suggest"
             aria-expanded={expanded}
+            aria-activedescendant={activeDescendant}
             value={value}
             placeholder={placeholder}
             onChange={(event) => onChange(event.target.value)}

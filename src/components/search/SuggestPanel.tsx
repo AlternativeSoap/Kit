@@ -11,7 +11,7 @@ import { AnswerRow, type CopyState } from "./AnswerRow";
 import { HighlightMatch } from "./highlight";
 import { PinStarButton } from "./PinStarButton";
 
-const PIN_HOLD_MS = 3000;
+const PIN_HOLD_MS = 700;
 
 export type SuggestGroup = {
   label: string;
@@ -189,6 +189,7 @@ export function SuggestPanel({
                     <li key={hit.id}>
                       <button
                         type="button"
+                        id={`kit-suggest-item-${index}`}
                         role="option"
                         aria-selected={active}
                         className={`kit-touch-target flex w-full items-start gap-3 px-3.5 py-3 text-left transition-colors sm:min-h-0 sm:px-4 sm:py-2.5 ${
@@ -237,9 +238,7 @@ export function SuggestPanel({
                     const opensPrefilled = answer?.toolId === tool.id;
                     const pinned = pinnedSet.has(tool.slug);
                     const showPinStar =
-                      Boolean(onTogglePin) &&
-                      tool.kind === "builtin" &&
-                      (pinned || isFinePointer || group.removeMode === "pin");
+                      Boolean(onTogglePin) && tool.kind === "builtin";
                     const showRecentRemove =
                       group.removable &&
                       group.removeMode === "recent" &&
@@ -248,6 +247,7 @@ export function SuggestPanel({
                     return (
                       <li key={tool.id}>
                         <ToolSuggestRow
+                          optionId={`kit-suggest-item-${index}`}
                           tool={tool}
                           copyName={copy.name}
                           copyDescription={
@@ -305,6 +305,7 @@ export function SuggestPanel({
 }
 
 function ToolSuggestRow({
+  optionId,
   tool,
   copyName,
   copyDescription,
@@ -324,6 +325,7 @@ function ToolSuggestRow({
   onTogglePin,
   onRemoveRecent,
 }: {
+  optionId: string;
   tool: ToolDefinition;
   copyName: string;
   copyDescription: string;
@@ -399,6 +401,7 @@ function ToolSuggestRow({
     >
       <button
         type="button"
+        id={optionId}
         role="option"
         aria-selected={active}
         className={`kit-touch-target flex min-w-0 flex-1 items-start gap-3 py-0.5 text-left sm:min-h-0 ${

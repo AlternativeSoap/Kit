@@ -69,7 +69,6 @@ const cases: [locale: "en" | "da", query: string, expect: Expect][] = [
   ["en", "rgb(107,112,92)", { kind: "color" }],
   ["en", '{"name":"KIT"}', { kind: "json" }],
   ["en", "unix 1700000000", { kind: "timestamp" }],
-  ["en", "1700000000", { kind: "timestamp" }],
   ["en", "550e8400-e29b-41d4-a716-446655440000", { kind: "uuid" }],
   ["en", "hello@example.com", { kind: "email" }],
   ["en", "json", null],

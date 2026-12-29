@@ -1,3 +1,5 @@
+import { EXTRA_COUNTRY_ROWS } from "./extra-countries";
+
 export type RegionId =
   | "europe"
   | "africa"
@@ -241,7 +243,7 @@ const ROWS: Row[] = [
   ["to", "Tonga", "Tonga", "Nukuʻalofa", "Nukuʻalofa", "oceania", "TOP", "paʻanga", "paʻanga", 110_000, 747, "tongansk, engelsk", "Tongan, English", "+676", "TOT (UTC+13).", "TOT (UTC+13).", -21.1393, -175.2049],
 ];
 
-export const COUNTRIES: Country[] = ROWS.map(row);
+export const COUNTRIES: Country[] = [...ROWS, ...EXTRA_COUNTRY_ROWS].map(row);
 
 export function flagEmoji(iso2: string): string {
   const code = iso2.trim().toUpperCase();

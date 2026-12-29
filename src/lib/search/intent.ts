@@ -54,6 +54,22 @@ export function describeSearchIntent(
         return t.recognizeUuid;
       case "email":
         return t.recognizeEmail;
+      case "mileage":
+        return t.calculateMileage;
+      case "fuel":
+        return t.calculateFuel;
+      case "loan":
+        return t.calculateLoan;
+      case "holidayPay":
+        return t.estimateHolidayPay;
+      case "pregnancy":
+        return t.estimatePregnancy;
+      case "margin":
+        return t.calculateMargin;
+      case "jwt":
+        return t.recognizeJwt;
+      case "cidr":
+        return t.recognizeCidr;
     }
   }
 

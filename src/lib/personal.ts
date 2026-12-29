@@ -22,7 +22,7 @@ export type LastSearchMatch = {
 };
 
 const MAX_SHORTCUTS = 40;
-const MAX_PINS = 8;
+export const MAX_PINS = 16;
 
 function readJson<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
@@ -150,12 +150,23 @@ export function isPinned(slug: string): boolean {
 
 export function togglePin(slug: string): string[] {
   const current = getPinnedSlugs();
-  const next = current.includes(slug)
-    ? current.filter((item) => item !== slug)
-    : [slug, ...current].slice(0, MAX_PINS);
+  if (current.includes(slug)) {
+    const next = current.filter((item) => item !== slug);
+    writeJson(PINS_KEY, next);
+    notifyPersonalChanged();
+    return next;
+  }
+  if (current.length >= MAX_PINS) {
+    return current;
+  }
+  const next = [slug, ...current];
   writeJson(PINS_KEY, next);
   notifyPersonalChanged();
   return next;
+}
+
+export function pinLimitReached(): boolean {
+  return getPinnedSlugs().length >= MAX_PINS;
 }
 
 /** Move a pinned slug up (-1) or down (+1) in the saved order. */
@@ -266,7 +277,16 @@ export function clearPersonalData(): void {
     "kit:recent",
     "kit:recentEnabled",
     "grej:recent",
+    "kit:locale",
+    "kit:theme",
+    "kit:install-prompt-dismissed",
+    "kit:empty-searches",
   ];
+  try {
+    document.cookie = "kit-locale=; Path=/; Max-Age=0; SameSite=Lax";
+  } catch {
+    // ignore
+  }
   for (const key of keys) {
     try {
       window.localStorage.removeItem(key);
@@ -287,4 +307,52 @@ export function personalDataSummary(): {
     pins: getPinnedSlugs().length,
     recent: getRecentSlugs().length,
   };
+}
+
+const EXPORT_KEYS = [
+  SHORTCUTS_KEY,
+  PINS_KEY,
+  USAGE_KEY,
+  LAST_MATCH_KEY,
+  LAST_OPENED_KEY,
+  EXCLUDED_KEY,
+  "kit:calculator-mode",
+  "kit:enheder-category",
+  "kit:recent",
+  "kit:recentEnabled",
+  "kit:locale",
+  "kit:theme",
+] as const;
+
+export function exportPersonalData(): string {
+  const data: Record<string, string | null> = {};
+  if (typeof window === "undefined") return JSON.stringify({ kit: 1, data });
+  for (const key of EXPORT_KEYS) {
+    try {
+      data[key] = window.localStorage.getItem(key);
+    } catch {
+      data[key] = null;
+    }
+  }
+  return JSON.stringify({ kit: 1, exportedAt: Date.now(), data }, null, 2);
+}
+
+export function importPersonalData(raw: string): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const parsed = JSON.parse(raw) as {
+      kit?: number;
+      data?: Record<string, string | null>;
+    };
+    if (parsed.kit !== 1 || !parsed.data) return false;
+    for (const key of EXPORT_KEYS) {
+      const value = parsed.data[key];
+      if (typeof value === "string") window.localStorage.setItem(key, value);
+      else window.localStorage.removeItem(key);
+    }
+    notifyPersonalChanged();
+    return true;
+  } catch {
+    return false;
+  }
 }

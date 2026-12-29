@@ -22,6 +22,17 @@ export function detectBrowserLocale(): Locale {
   return localeFromLanguageTag(primary);
 }
 
+export function clearStoredLocale(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(LOCALE_STORAGE_KEY);
+  } catch {
+    // ignore
+  }
+  if (typeof document === "undefined") return;
+  document.cookie = `${LOCALE_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
+}
+
 export function readStoredLocale(): Locale | null {
   if (typeof window === "undefined") return null;
   try {

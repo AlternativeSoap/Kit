@@ -211,8 +211,8 @@ export function VerdensatlasTool({ prefill }: { prefill?: ToolPrefill } = {}) {
           )}
           <p className="text-xs text-muted">
             {da
-              ? `${COUNTRIES.length} lande. Punkterne ligger ved hovedstæderne.`
-              : `${COUNTRIES.length} countries. Points mark capital cities.`}
+              ? `${COUNTRIES.length} lande. Befolkning cirka midt-2024. Punkterne ligger ved hovedstæderne.`
+              : `${COUNTRIES.length} countries. Population about mid-2024. Points mark capital cities.`}
           </p>
         </section>
 

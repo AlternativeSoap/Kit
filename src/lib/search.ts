@@ -255,8 +255,15 @@ function scoreTool(
   if (hardReject) return null;
 
   if (!contentfulRemainder(parsed.matchQuery)) {
-    // Constraint-only queries are too broad without a topic word.
-    return null;
+    // Constraint-only queries list matching tools by popularity.
+    return finalizeHit(tool, {
+      baseScore: 40,
+      matchedOn: "constraint",
+      constraintsSatisfied: satisfied,
+      delta,
+      intentExact: false,
+      usage,
+    });
   }
 
   const match = matchToolTokens(parsed.matchQuery, tool, dictionary);
@@ -379,9 +386,10 @@ export function searchTools(
 
   const excluded = new Set(options.excluded ?? []);
   const hits: SearchHit[] = [];
-  const candidates = toolsForCandidateIds(
-    candidateIdsForQuery(parsed.matchQuery),
-  );
+  const constraintOnly = !parsed.matchQuery.trim();
+  const candidates = constraintOnly
+    ? tools
+    : toolsForCandidateIds(candidateIdsForQuery(parsed.matchQuery));
   for (const tool of candidates) {
     if (excluded.has(tool.id)) continue;
     const hit = scoreTool(parsed, tool, dictionary, options.usage);
@@ -399,9 +407,14 @@ export function searchTools(
     }
   }
 
+  const phrase = parsed.matchQuery.trim().toLowerCase();
+  const phraseHit = (hit: SearchHit) =>
+    phrase.length > 0 && hit.matchedOn.trim().toLowerCase() === phrase ? 1 : 0;
+
   return hits.sort(
     (a, b) =>
       b.constraintsSatisfied - a.constraintsSatisfied ||
+      phraseHit(b) - phraseHit(a) ||
       b.score - a.score ||
       (b.tool.popularity ?? 0) - (a.tool.popularity ?? 0) ||
       getToolCopy(dictionary, a.tool.id).name.localeCompare(

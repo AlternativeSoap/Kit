@@ -129,12 +129,12 @@ export function AtlasMap({ countries, selectedId, onSelect, da }: Props) {
       mapRef.current?.map.remove();
       mapRef.current = null;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, []);
 
   useEffect(() => {
     paint();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [countries, selectedId, da]);
 
   return (

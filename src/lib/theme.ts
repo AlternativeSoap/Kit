@@ -42,6 +42,15 @@ export function applyResolvedTheme(resolved: ResolvedTheme) {
   root.style.colorScheme = resolved;
 }
 
+export function resetThemePreference() {
+  try {
+    localStorage.removeItem(THEME_STORAGE_KEY);
+  } catch {
+    // Ignore quota / private mode.
+  }
+  setThemePreference("system");
+}
+
 export function setThemePreference(preference: ThemePreference) {
   try {
     localStorage.setItem(THEME_STORAGE_KEY, preference);

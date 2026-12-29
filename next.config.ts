@@ -20,6 +20,8 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  // Cursor and some local tools open 127.0.0.1, which Next treats as cross-origin.
+  allowedDevOrigins: ["127.0.0.1"],
   turbopack: {
     rules: {
       "*.css": {

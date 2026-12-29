@@ -236,7 +236,7 @@ export function SynthTool() {
       for (const midi of [...heldRef.current.keys()]) stopLive(midi);
       void ctxRef.current?.close();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, []);
 
   function toggleStep(i: number) {

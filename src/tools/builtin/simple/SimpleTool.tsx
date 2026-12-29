@@ -132,7 +132,7 @@ function groupFields(fields: SimpleField[]): SimpleField[][] {
   return rows;
 }
 
-function useSegmentedSelect(field: SimpleField) {
+function segmentedSelect(field: SimpleField) {
   return (
     field.kind === "select" &&
     !!field.options &&
@@ -158,6 +158,7 @@ export function SimpleTool({
   const [values, setValues] = useState<Record<string, string>>(() =>
     def ? seedValues(def, prefill) : {},
   );
+  const [history, setHistory] = useState<string[]>([]);
   const volatile = Boolean(def?.volatile);
 
   const [rolled, setRolled] = useState<{
@@ -195,6 +196,36 @@ export function SimpleTool({
   const stale =
     volatile && rolled !== null && !sameValues(rolled.values, values);
 
+  const copyAllValue =
+    def && computed.rows
+      ? computed.rows
+          .filter((row) => !row.omitFromCopyAll)
+          .map((row) => {
+            const raw = da && row.valueDa !== undefined ? row.valueDa : row.value;
+            const label = da ? row.labelDa : row.labelEn;
+            return `${label}: ${formatDisplay(
+              raw,
+              locale,
+              row.numeric ?? def.tags.includes("finance"),
+            )}`;
+          })
+          .join("\n")
+      : "";
+
+  useEffect(() => {
+    if (!def || !copyAllValue) return;
+    const key = `kit:simple-history:${def.id}`;
+    try {
+      const raw = localStorage.getItem(key);
+      const prev = raw ? (JSON.parse(raw) as string[]) : [];
+      const next = [copyAllValue.split("\n")[0] ?? copyAllValue, ...prev].slice(0, 5);
+      localStorage.setItem(key, JSON.stringify(next));
+      setHistory(next);
+    } catch {
+      // ignore
+    }
+  }, [copyAllValue, def, da, locale]);
+
   if (!def) return null;
 
   const actionLabel = da
@@ -224,26 +255,12 @@ export function SimpleTool({
     }
   }
 
-  const copyAllValue =
-    computed.rows
-      ?.filter((row) => !row.omitFromCopyAll)
-      .map((row) => {
-        const raw = da && row.valueDa !== undefined ? row.valueDa : row.value;
-        const label = da ? row.labelDa : row.labelEn;
-        return `${label}: ${formatDisplay(
-          raw,
-          locale,
-          row.numeric ?? def.tags.includes("finance"),
-        )}`;
-      })
-      .join("\n") ?? "";
-
   function renderField(field: SimpleField) {
     const label = da ? field.labelDa : field.labelEn;
     const hint = da ? field.hintDa : field.hintEn;
     const value = values[field.key] ?? "";
 
-    if (useSegmentedSelect(field) && field.options) {
+    if (segmentedSelect(field) && field.options) {
       return (
         <div key={field.key} className="space-y-2">
           <div className="text-sm font-medium text-foreground">{label}</div>
@@ -390,6 +407,11 @@ export function SimpleTool({
               />
             ) : null}
           </div>
+          {history.length > 0 ? (
+            <p className="mb-3 text-xs text-muted">
+              {da ? "Seneste resultater" : "Recent results"}: {history.join(" · ")}
+            </p>
+          ) : null}
           {computed.rows?.length ? (
             <dl className="space-y-3">
               {computed.rows.map((row, index) => {

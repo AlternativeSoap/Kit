@@ -1,6 +1,7 @@
 "use client";
 
 import { secondaryBtnClass } from "@/components/tools/ui";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 type Dir = "up" | "down" | "left" | "right";
 
@@ -12,28 +13,50 @@ export function DPad({
   onDir: (dir: Dir) => void;
   className?: string;
 }) {
+  const { locale } = useLanguage();
+  const da = locale === "da";
   return (
     <div
       className={`mx-auto grid w-44 grid-cols-3 gap-2 ${className}`}
       role="group"
-      aria-label="Direction pad"
+      aria-label={da ? "Retningsknapper" : "Direction pad"}
     >
       <span />
-      <Pad label="▲" onPress={() => onDir("up")} />
+      <Pad label="▲" ariaLabel={da ? "Op" : "Up"} onPress={() => onDir("up")} />
       <span />
-      <Pad label="◀" onPress={() => onDir("left")} />
-      <Pad label="▼" onPress={() => onDir("down")} />
-      <Pad label="▶" onPress={() => onDir("right")} />
+      <Pad
+        label="◀"
+        ariaLabel={da ? "Venstre" : "Left"}
+        onPress={() => onDir("left")}
+      />
+      <Pad
+        label="▼"
+        ariaLabel={da ? "Ned" : "Down"}
+        onPress={() => onDir("down")}
+      />
+      <Pad
+        label="▶"
+        ariaLabel={da ? "Højre" : "Right"}
+        onPress={() => onDir("right")}
+      />
     </div>
   );
 }
 
-function Pad({ label, onPress }: { label: string; onPress: () => void }) {
+function Pad({
+  label,
+  ariaLabel,
+  onPress,
+}: {
+  label: string;
+  ariaLabel: string;
+  onPress: () => void;
+}) {
   return (
     <button
       type="button"
       className={`${secondaryBtnClass} px-0 py-3 text-base`}
-      aria-label={label}
+      aria-label={ariaLabel}
       onPointerDown={(e) => {
         e.preventDefault();
         onPress();

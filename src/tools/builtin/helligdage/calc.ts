@@ -104,6 +104,34 @@ export function nextHoliday(
   return danishHolidays(year + 1)[0] ?? null;
 }
 
+function nearHoliday(needle: string, name: string): boolean {
+  if (needle.length < 4 || name.length < 4) return false;
+  const a = needle.replace(/[^a-zæøå]/g, "");
+  const b = name.replace(/[^a-zæøå]/g, "");
+  if (!a || !b) return false;
+  if (Math.abs(a.length - b.length) > 2) return false;
+  return editDistance(a, b) <= 1;
+}
+
+function editDistance(a: string, b: string): number {
+  const rows = a.length + 1;
+  const cols = b.length + 1;
+  const grid = Array.from({ length: rows }, () => Array<number>(cols).fill(0));
+  for (let i = 0; i < rows; i++) grid[i]![0] = i;
+  for (let j = 0; j < cols; j++) grid[0]![j] = j;
+  for (let i = 1; i < rows; i++) {
+    for (let j = 1; j < cols; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      grid[i]![j] = Math.min(
+        grid[i - 1]![j]! + 1,
+        grid[i]![j - 1]! + 1,
+        grid[i - 1]![j - 1]! + cost,
+      );
+    }
+  }
+  return grid[a.length]![b.length]!;
+}
+
 export type HolidayHit = Holiday & { year: number };
 
 /** Match Danish holiday names across the current and next calendar year. */
@@ -117,7 +145,19 @@ export function searchHolidays(
 
   const yearInQuery = raw.match(/\b(19|20)\d{2}\b/);
   const year = yearInQuery ? Number(yearInQuery[0]) : baseYear;
-  const needle = raw.replace(/\b(19|20)\d{2}\b/g, "").trim();
+  const aliases: Record<string, string> = {
+    xmas: "christmas",
+    jul: "christmas",
+    easter: "easter",
+    paaske: "easter",
+    påske: "easter",
+    whit: "whit",
+    pinse: "pinsedag",
+    nytår: "nytårsdag",
+    nytaar: "nytårsdag",
+  };
+  let needle = raw.replace(/\b(19|20)\d{2}\b/g, "").trim();
+  needle = aliases[needle] ?? needle;
   // Need a real holiday name fragment. Year alone is not enough.
   if (needle.length < 3) return [];
 
@@ -133,6 +173,7 @@ export function searchHolidays(
       if (da === needle || en === needle) score = 100;
       else if (da.startsWith(needle) || en.startsWith(needle)) score = 90;
       else if (da.includes(needle) || en.includes(needle)) score = 70;
+      else if (nearHoliday(needle, da) || nearHoliday(needle, en)) score = 55;
       if (score >= 0) {
         scored.push({ hit: { ...h, year: y }, score });
       }

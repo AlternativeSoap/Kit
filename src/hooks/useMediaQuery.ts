@@ -1,20 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
-/** Client media query; starts false to avoid SSR/client mismatch flashes. */
+function subscribeMedia(query: string, onStoreChange: () => void) {
+  const media = window.matchMedia(query);
+  media.addEventListener("change", onStoreChange);
+  return () => media.removeEventListener("change", onStoreChange);
+}
+
+/** Client media query. Server snapshot is false; the first client render reads the real value. */
 export function useMediaQuery(query: string): boolean {
-  const [matches, setMatches] = useState(false);
-
-  useEffect(() => {
-    const media = window.matchMedia(query);
-    const sync = () => setMatches(media.matches);
-    sync();
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
-  }, [query]);
-
-  return matches;
+  return useSyncExternalStore(
+    (onStoreChange) => subscribeMedia(query, onStoreChange),
+    () => window.matchMedia(query).matches,
+    () => false,
+  );
 }
 
 /** Phone / small tablet layout used by search overlays and chrome. */

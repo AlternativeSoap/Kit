@@ -80,8 +80,8 @@ export function HelligdageTool({ prefill }: { prefill?: ToolPrefill } = {}) {
       </ul>
       <p className="text-xs text-muted">
         {da
-          ? "Danske helligdage inkl. bevægelige dage ud fra påske. Store bededag er fjernet fra 2024."
-          : "Danish public holidays including movable dates from Easter. Great Prayer Day ends after 2023."}
+          ? "Danske helligdage inkl. bevægelige dage ud fra påske. Beregningen dækker år 1970–2100. Store bededag er fjernet fra 2024."
+          : "Danish public holidays including movable dates from Easter. The calculation covers 1970–2100. Great Prayer Day ends after 2023."}
       </p>
     </div>
   );

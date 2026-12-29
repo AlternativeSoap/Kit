@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useSuiteTab } from "@/hooks/useSuiteTab";
 import { Segmented } from "@/components/tools/ui";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import type { ToolPrefill } from "@/tools/prefill";
@@ -23,7 +23,7 @@ export function LanSuiteTool({
   const start = (TABS as string[]).includes(initial)
     ? (initial as LanTab)
     : "payment";
-  const [tab, setTab] = useState<LanTab>(start);
+  const [tab, setTab] = useSuiteTab("lan", TABS, start);
 
   return (
     <div className="space-y-6">

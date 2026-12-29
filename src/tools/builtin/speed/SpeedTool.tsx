@@ -33,6 +33,9 @@ export function SpeedTool() {
     const url = `https://speed.cloudflare.com/__down?bytes=${size.bytes}&r=${Date.now()}`;
     const started = performance.now();
     try {
+      if (!navigator.onLine) {
+        throw new Error("offline");
+      }
       const response = await fetch(url, { cache: "no-store" });
       if (!response.ok || !response.body) {
         throw new Error(`HTTP ${response.status}`);

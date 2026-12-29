@@ -129,17 +129,17 @@ export function PlateWorldMap({ plates, selectedId, onSelect, da }: Props) {
       mapRef.current?.map.remove();
       mapRef.current = null;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, []);
 
   useEffect(() => {
     paint();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [plates, selectedId, da]);
 
   useEffect(() => {
     focusSelected();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [selectedId]);
 
   const selected = PLATES.find((p) => p.id === selectedId);

@@ -97,6 +97,7 @@ export type Dictionary = {
     unpin: string;
     /** Mobile hint: long-press a result to favorite it. */
     pinHoldHint: string;
+    pinLimit: string;
     related: string;
     suggestions: string;
     toolsGroup: string;
@@ -113,6 +114,7 @@ export type Dictionary = {
     /** Section label for tap-to-fill answer examples on phones. */
     tryAnswer: string;
     tryAnswerHint: string;
+    keyboardHint: string;
   };
   intent: {
     calculateVat: string;
@@ -133,6 +135,14 @@ export type Dictionary = {
     recognizeTimestamp: string;
     recognizeUuid: string;
     recognizeEmail: string;
+    calculateMileage: string;
+    calculateFuel: string;
+    calculateLoan: string;
+    estimateHolidayPay: string;
+    estimatePregnancy: string;
+    calculateMargin: string;
+    recognizeJwt: string;
+    recognizeCidr: string;
     filterKit: string;
     filterWeb: string;
     constraintFree: string;
@@ -182,6 +192,7 @@ export type Dictionary = {
     pinTool: string;
     shortcutsTitle: string;
     shortcutsHelp: string;
+    shortcutsPhoneHelp: string;
     alias: string;
     tool: string;
     addShortcut: string;
@@ -193,6 +204,20 @@ export type Dictionary = {
     clearHelp: string;
     clearAction: string;
     cleared: string;
+    clearCounts: string;
+    pinCountOne: string;
+    pinCountMany: string;
+    shortcutCountOne: string;
+    shortcutCountMany: string;
+    recentCountOne: string;
+    recentCountMany: string;
+    exportAction: string;
+    importAction: string;
+    importFailed: string;
+    importDone: string;
+    showInstallAgain: string;
+    resetLanguage: string;
+    resetTheme: string;
     emptyPins: string;
     emptyShortcuts: string;
     movePinUp: string;
@@ -283,6 +308,12 @@ export type Dictionary = {
       hverdag: string;
       beregn: string;
       sundhed: string;
+      penge: string;
+      tekst: string;
+      billede: string;
+      danmark: string;
+      arbejdsmiljo: string;
+      kode: string;
     };
     open: string;
     openHint: string;
@@ -293,6 +324,10 @@ export type Dictionary = {
     title: string;
     body: string;
     back: string;
+  };
+  offline: {
+    title: string;
+    body: string;
   };
   external: {
     opensElsewhere: string;

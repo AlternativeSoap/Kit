@@ -16,7 +16,9 @@ A tool or catalog batch is **done** only when all of these are true:
 7. No half features: if a control is shown, it must work. If law/edge cases are out of scope, say so in a short disclaimer.
 8. Lint/build must pass after each delivery.
 
-Out of scope for this plan: login, sync, AI chat, Google scrape, admin CMS, PWA, payment.
+Out of scope for this plan: login, sync, AI chat, Google scrape, admin CMS, payment.
+
+Kit now includes a mobile web-app shell, favorites, and a small offline cache. Those are in scope for current work.
 
 ---
 

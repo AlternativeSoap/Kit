@@ -314,7 +314,22 @@ export type BuiltinToolId =
   | "runavoid"
   | "dopamin"
   | "puzzles"
-  | "arcade";
+  | "arcade"
+  | "valuta"
+  | "vejr"
+  | "indkob"
+  | "todo"
+  | "noter"
+  | "qrscan"
+  | "budget"
+  | "paamindelser"
+  | "su"
+  | "ejendomsskat"
+  | "zoner"
+  | "nummerplade"
+  | "borneydelse"
+  | "telefonnummer"
+  | "forbrug";
 
 /** kit = first-party tools and closely related utilities; web = popular destinations */
 export type ToolSurface = "kit" | "web";

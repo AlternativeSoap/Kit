@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CopyButton } from "@/components/tools/CopyButton";
 import {
   Field,
@@ -33,6 +33,29 @@ export function CurrencyApproxTool({ prefill }: { prefill?: ToolPrefill }) {
   const [to, setTo] = useState(
     (prefill?.to ?? "DKK").trim().toUpperCase() || "DKK",
   );
+  const [rateNonce, setRateNonce] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadLive() {
+      if (typeof navigator !== "undefined" && !navigator.onLine) return;
+      try {
+        const response = await fetch(
+          `https://api.frankfurter.dev/v1/latest?from=${from}&to=${to}`,
+        );
+        if (!response.ok) return;
+        const data = (await response.json()) as { rates?: Record<string, number> };
+        const next = data.rates?.[to];
+        if (!cancelled && next) setRate(String(next));
+      } catch {
+        // Keep the manual rate if live fetch fails.
+      }
+    }
+    void loadLive();
+    return () => {
+      cancelled = true;
+    };
+  }, [from, to, rateNonce]);
 
   const result = useMemo(() => {
     const amountN = parseAmount(amount);
@@ -62,6 +85,7 @@ export function CurrencyApproxTool({ prefill }: { prefill?: ToolPrefill }) {
     setRate("7.45");
     setFrom("EUR");
     setTo("DKK");
+    setRateNonce((value) => value + 1);
   }
 
   return (
@@ -78,8 +102,8 @@ export function CurrencyApproxTool({ prefill }: { prefill?: ToolPrefill }) {
         label={da ? "Kurs (1 fra = ? til)" : "Rate (1 from = ? to)"}
         hint={
           da
-            ? "Eksempel: 1 EUR = 7,45 DKK. Du angiver selv kursen."
-            : "Example: 1 EUR = 7.45 DKK. You provide the rate."
+            ? "Kit udfylder den aktuelle ECB-kurs. Du kan rette tallet selv."
+            : "Kit fills the current ECB rate. You can still edit the number."
         }
       >
         <KitInput
@@ -170,8 +194,8 @@ export function CurrencyApproxTool({ prefill }: { prefill?: ToolPrefill }) {
 
       <p className="text-xs text-muted">
         {da
-          ? "Hurtigt overslag med din egen kurs. Kit henter ikke live kurser her."
-          : "A quick estimate with your own rate. Kit does not fetch live rates here."}
+          ? "Kursen kommer fra Frankfurter og er vejledende. Den er ikke Nationalbankens officielle kurs."
+          : "The rate comes from Frankfurter and is indicative. It is not Danmarks Nationalbank's official rate."}
       </p>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { useSuiteTab } from "@/hooks/useSuiteTab";
 import { Segmented } from "@/components/tools/ui";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { AnnotateTool } from "./annotate/AnnotateTool";
@@ -41,11 +42,11 @@ export function ImageSuiteTool({
 }) {
   const { locale } = useLanguage();
   const da = locale === "da";
-  const [tab, setTab] = useState<ImageTab>(() => resolveTab(initial));
+  const [tab, setTab] = useSuiteTab("image", TABS, resolveTab(initial));
 
   useEffect(() => {
     setTab(resolveTab(initial));
-  }, [initial]);
+  }, [initial, setTab]);
 
   const options: { id: ImageTab; label: string }[] = [
     { id: "crop", label: da ? "Beskær" : "Crop" },

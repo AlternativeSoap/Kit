@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { MobileAppNav } from "@/components/MobileAppNav";
 import { useDictionary } from "@/i18n/LanguageProvider";
 
 export default function NotFound() {
   const dictionary = useDictionary();
 
   return (
-    <main className="flex min-h-full min-h-dvh flex-1 flex-col items-center justify-center px-6 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]">
+    <main className="flex min-h-full min-h-dvh flex-1 flex-col items-center justify-center px-6 pb-[calc(var(--kit-mobile-nav-space)+1.5rem)] pt-[env(safe-area-inset-top)] sm:pb-10">
       <p className="text-sm font-medium text-foreground">{dictionary.brand}</p>
       <h1 className="mt-4 font-serif text-3xl tracking-tight">
         {dictionary.notFound.title}
@@ -19,6 +20,7 @@ export default function NotFound() {
       >
         {dictionary.notFound.back}
       </Link>
+      <MobileAppNav />
     </main>
   );
 }

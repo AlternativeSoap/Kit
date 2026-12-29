@@ -457,9 +457,9 @@ export const EXTRA_SIMPLE_TOOL_DEFS: SimpleToolDef[] = [
     nameEn: "Amortization schedule",
     nameDa: "Amortiseringstabel",
     descriptionEn:
-      "See monthly payment and the first rows of principal vs interest for a fixed loan.",
+      "See monthly payment and a full principal vs interest schedule for a fixed loan.",
     descriptionDa:
-      "Se månedlig ydelse og de første rækker med afdrag kontra renter for et fast lån.",
+      "Se månedlig ydelse og en fuld tabel med afdrag kontra renter for et fast lån.",
     aliases: [
       "amortization",
       "amortisation",
@@ -506,8 +506,8 @@ export const EXTRA_SIMPLE_TOOL_DEFS: SimpleToolDef[] = [
         labelDa: "Rækker at vise",
         defaultValue: "6",
         kind: "number",
-        hintEn: "1–24 opening payments",
-        hintDa: "1–24 første ydelser",
+        hintEn: "Show 1 to 360 payments. Copy all includes the rows shown.",
+        hintDa: "Vis 1 til 360 ydelser. Kopiér alle tager de viste rækker med.",
       },
     ],
     compute: (v) => {
@@ -515,7 +515,7 @@ export const EXTRA_SIMPLE_TOOL_DEFS: SimpleToolDef[] = [
       const annual = num(v.rate);
       const years = num(v.years);
       const extra = Math.max(0, num(v.extra) ?? 0);
-      const show = Math.min(24, Math.max(1, Math.floor(num(v.rows) ?? 6)));
+      const show = Math.min(360, Math.max(1, Math.floor(num(v.rows) ?? 6)));
       if (
         P === undefined ||
         annual === undefined ||
@@ -670,8 +670,10 @@ export const EXTRA_SIMPLE_TOOL_DEFS: SimpleToolDef[] = [
     id: "cvrcheck",
     nameEn: "CVR check",
     nameDa: "CVR-tjek",
-    descriptionEn: "Validate an 8-digit Danish CVR number with the mod-11 checksum.",
-    descriptionDa: "Valider et 8-cifret dansk CVR-nummer med mod-11-kontrolciffer.",
+    descriptionEn:
+      "Validate an 8-digit Danish CVR number with the mod-11 checksum. This is a format check, last reviewed for Kit in 2026.",
+    descriptionDa:
+      "Valider et 8-cifret dansk CVR-nummer med mod-11-kontrolciffer. Dette er et formattjek, senest gennemgået til Kit i 2026.",
     aliases: ["cvr", "cvr nummer", "virksomhedsnummer", "company number denmark"],
     intents: ["cvr", "denmark", "business"],
     tags: ["denmark", "everyday"],
@@ -706,8 +708,8 @@ export const EXTRA_SIMPLE_TOOL_DEFS: SimpleToolDef[] = [
         {
           labelEn: "Note",
           labelDa: "Note",
-          value: "Checksum only. Does not look up the company.",
-          valueDa: "Kun kontrolciffer. Slår ikke virksomheden op.",
+          value: "Checksum only. Does not look up a live CVR register. Helper last reviewed 2026.",
+          valueDa: "Kun kontrolciffer. Slår ikke et live CVR-register op. Hjælperen er senest gennemgået i 2026.",
         },
       ];
     },
@@ -3957,3 +3959,296 @@ const WAVE_20_TOOLS: SimpleToolDef[] = [
 ];
 
 EXTRA_SIMPLE_TOOL_DEFS.push(...WAVE_20_TOOLS);
+
+EXTRA_SIMPLE_TOOL_DEFS.push(
+  {
+    id: "su",
+    nameEn: "SU estimate",
+    nameDa: "SU-overslag",
+    descriptionEn:
+      "Estimate monthly SU from a grant rate you enter. Check su.dk for official amounts.",
+    descriptionDa:
+      "Anslå månedlig SU ud fra en sats du selv indtaster. Tjek su.dk for officielle beløb.",
+    aliases: ["su", "uddannelsesstøtte", "student grant", "su sats"],
+    intents: ["su", "study", "grant"],
+    tags: ["denmark", "finance"],
+    popularity: 84,
+    fields: [
+      {
+        key: "rate",
+        labelEn: "Monthly grant before tax",
+        labelDa: "Månedlig sats før skat",
+        kind: "number",
+        defaultValue: "7000",
+        hintEn: "Enter the current rate from su.dk. Kit does not store official SU tables.",
+        hintDa: "Indtast den aktuelle sats fra su.dk. Kit gemmer ikke officielle SU-tabeller.",
+      },
+      {
+        key: "months",
+        labelEn: "Months",
+        labelDa: "Måneder",
+        kind: "number",
+        defaultValue: "12",
+      },
+    ],
+    compute: (v) => {
+      const rate = num(v.rate);
+      const months = num(v.months);
+      if (rate === undefined || months === undefined || rate < 0 || months <= 0) {
+        return null;
+      }
+      return [
+        money("Yearly grant", "Årlig ydelse", round(rate * months, 2)),
+        {
+          labelEn: "Note",
+          labelDa: "Bemærkning",
+          value: "This is not a SU decision. Income limits and tax are not included.",
+          valueDa: "Dette er ikke en SU-afgørelse. Fribeløb og skat er ikke med.",
+        },
+      ];
+    },
+  },
+  {
+    id: "ejendomsskat",
+    nameEn: "Property tax estimate",
+    nameDa: "Ejendomsskat-overslag",
+    descriptionEn:
+      "Estimate yearly property tax from assessment value and a municipal rate you enter.",
+    descriptionDa:
+      "Anslå årlig ejendomsskat ud fra ejendomsværdi og en kommunal sats du selv indtaster.",
+    aliases: ["ejendomsskat", "property tax", "grundskyld", "ejendomsværdiskat"],
+    intents: ["tax", "property", "denmark"],
+    tags: ["denmark", "finance"],
+    popularity: 80,
+    fields: [
+      {
+        key: "value",
+        labelEn: "Assessment value",
+        labelDa: "Ejendomsværdi",
+        kind: "number",
+        defaultValue: "2000000",
+      },
+      {
+        key: "rate",
+        labelEn: "Municipal rate (per mille)",
+        labelDa: "Kommunal sats (promille)",
+        kind: "number",
+        defaultValue: "8",
+      },
+    ],
+    compute: (v) => {
+      const value = num(v.value);
+      const rate = num(v.rate);
+      if (value === undefined || rate === undefined || value < 0 || rate < 0) {
+        return null;
+      }
+      const yearly = (value * rate) / 1000;
+      return [
+        money("Yearly tax", "Årlig skat", round(yearly, 2)),
+        money("Monthly share", "Månedlig andel", round(yearly / 12, 2)),
+        {
+          labelEn: "Note",
+          labelDa: "Bemærkning",
+          value: "Municipal rates differ. This is not a tax assessment.",
+          valueDa: "Kommunale satser er forskellige. Dette er ikke en skatteansættelse.",
+        },
+      ];
+    },
+  },
+  {
+    id: "zoner",
+    nameEn: "Transit zones",
+    nameDa: "Rejsekort-zoner",
+    descriptionEn:
+      "Count the zones between two zone numbers. Look up the current fare with the transit operator.",
+    descriptionDa:
+      "Tæl zonerne mellem to zonenumre. Slå den aktuelle pris op hos trafikselskabet.",
+    aliases: ["rejsekort", "zoner", "zonepris", "transit zones"],
+    intents: ["transit", "zone", "rejsekort"],
+    tags: ["denmark", "everyday"],
+    popularity: 78,
+    fields: [
+      { key: "from", labelEn: "From zone", labelDa: "Fra zone", kind: "number", defaultValue: "1" },
+      { key: "to", labelEn: "To zone", labelDa: "Til zone", kind: "number", defaultValue: "3" },
+    ],
+    compute: (v) => {
+      const from = num(v.from);
+      const to = num(v.to);
+      if (from === undefined || to === undefined) return null;
+      const zones = Math.abs(Math.round(to) - Math.round(from)) + 1;
+      return [
+        { labelEn: "Zones", labelDa: "Zoner", value: String(zones), numeric: true },
+        {
+          labelEn: "Note",
+          labelDa: "Bemærkning",
+          value: "Zone prices change. Confirm the fare with DOT, Movia, or Rejsekort.",
+          valueDa: "Zonepriser ændrer sig. Bekræft prisen hos DOT, Movia eller Rejsekort.",
+        },
+      ];
+    },
+  },
+  {
+    id: "nummerplade",
+    nameEn: "Danish plate check",
+    nameDa: "Nummerpladetjek",
+    descriptionEn: "Check whether a plate matches the Danish two-letter, five-digit format.",
+    descriptionDa: "Tjek om en nummerplade matcher det danske format med to bogstaver og fem cifre.",
+    aliases: ["nummerplade", "license plate", "p-skilt", "parkering"],
+    intents: ["car", "plate", "denmark"],
+    tags: ["denmark", "everyday"],
+    popularity: 74,
+    fields: [
+      {
+        key: "plate",
+        labelEn: "Plate",
+        labelDa: "Nummerplade",
+        defaultValue: "AB12345",
+      },
+    ],
+    compute: (v) => {
+      const plate = (v.plate ?? "").toUpperCase().replace(/[\s-]/g, "");
+      const ok = /^[A-Z]{2}\d{5}$/.test(plate);
+      return [
+        {
+          labelEn: "Format",
+          labelDa: "Format",
+          value: ok ? "Looks like a Danish plate" : "Does not match AA12345",
+          valueDa: ok ? "Ligner en dansk nummerplade" : "Matcher ikke AA12345",
+        },
+        {
+          labelEn: "Normalized",
+          labelDa: "Normaliseret",
+          value: plate || "-",
+        },
+        {
+          labelEn: "Note",
+          labelDa: "Bemærkning",
+          value: "This checks format only. It does not look up the vehicle.",
+          valueDa: "Dette tjekker kun formatet. Køretøjet slås ikke op.",
+        },
+      ];
+    },
+  },
+  {
+    id: "borneydelse",
+    nameEn: "Child benefit estimate",
+    nameDa: "Børne- og ungeydelse",
+    descriptionEn:
+      "Estimate yearly child benefit from an amount you enter. Check borger.dk for official rates.",
+    descriptionDa:
+      "Anslå årlig børne- og ungeydelse ud fra et beløb du selv indtaster. Tjek borger.dk for officielle satser.",
+    aliases: ["børneydelse", "ungeydelse", "børnecheck", "child benefit"],
+    intents: ["benefit", "denmark", "family"],
+    tags: ["denmark", "finance"],
+    popularity: 76,
+    fields: [
+      {
+        key: "amount",
+        labelEn: "Quarterly amount",
+        labelDa: "Kvartalsbeløb",
+        kind: "number",
+        defaultValue: "5000",
+      },
+      {
+        key: "children",
+        labelEn: "Children",
+        labelDa: "Børn",
+        kind: "number",
+        defaultValue: "1",
+      },
+    ],
+    compute: (v) => {
+      const amount = num(v.amount);
+      const children = num(v.children);
+      if (
+        amount === undefined ||
+        children === undefined ||
+        amount < 0 ||
+        children <= 0
+      ) {
+        return null;
+      }
+      return [
+        money("Yearly total", "Årligt i alt", round(amount * 4 * children, 2)),
+        {
+          labelEn: "Note",
+          labelDa: "Bemærkning",
+          value: "Rates depend on age. Confirm the current amount on borger.dk.",
+          valueDa: "Satser afhænger af alder. Bekræft det aktuelle beløb på borger.dk.",
+        },
+      ];
+    },
+  },
+  {
+    id: "telefonnummer",
+    nameEn: "Danish phone format",
+    nameDa: "Dansk telefonnummer",
+    descriptionEn: "Group an 8-digit Danish phone number.",
+    descriptionDa: "Gruppér et 8-cifret dansk telefonnummer.",
+    aliases: ["telefonnummer", "phone number", "mobilnummer"],
+    intents: ["phone", "denmark"],
+    tags: ["denmark", "everyday"],
+    popularity: 70,
+    fields: [
+      {
+        key: "digits",
+        labelEn: "Number",
+        labelDa: "Nummer",
+        defaultValue: "12345678",
+      },
+    ],
+    compute: (v) => {
+      const digits = (v.digits ?? "").replace(/\D/g, "");
+      if (digits.length !== 8) return null;
+      const grouped = `${digits.slice(0, 2)} ${digits.slice(2, 4)} ${digits.slice(4, 6)} ${digits.slice(6, 8)}`;
+      return [
+        { labelEn: "Grouped", labelDa: "Grupperet", value: grouped },
+        { labelEn: "Digits", labelDa: "Cifre", value: digits },
+      ];
+    },
+  },
+  {
+    id: "forbrug",
+    nameEn: "Budget vs spend",
+    nameDa: "Budget og forbrug",
+    descriptionEn:
+      "Compare this month’s budget with what you have spent. Figures stay on this device.",
+    descriptionDa:
+      "Sammenlign månedens budget med det, du har brugt. Tallene bliver på denne enhed.",
+    aliases: ["budget vs spend", "forbrug", "spent", "over budget"],
+    intents: ["budget", "spend", "money"],
+    tags: ["finance", "everyday"],
+    popularity: 80,
+    fields: [
+      {
+        key: "budget",
+        labelEn: "Budget",
+        labelDa: "Budget",
+        kind: "number",
+        defaultValue: "4000",
+      },
+      {
+        key: "spend",
+        labelEn: "Spent",
+        labelDa: "Forbrug",
+        kind: "number",
+        defaultValue: "2500",
+      },
+    ],
+    compute: (v) => {
+      const budget = num(v.budget);
+      const spend = num(v.spend);
+      if (budget === undefined || spend === undefined) return null;
+      const left = budget - spend;
+      return [
+        money("Left", "Tilbage", round(left, 2)),
+        {
+          labelEn: "Status",
+          labelDa: "Status",
+          value: left < 0 ? "Over budget" : "Within budget",
+          valueDa: left < 0 ? "Over budget" : "Inden for budget",
+        },
+      ];
+    },
+  },
+);

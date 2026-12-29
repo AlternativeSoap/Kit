@@ -166,6 +166,29 @@ const PdfTool = lazyPlain(() =>
 const SpeedTool = lazyPlain(() =>
   import("./speed/SpeedTool").then((m) => ({ default: m.SpeedTool })),
 );
+const ValutaTool = lazyPlain(() =>
+  import("./valuta/ValutaTool").then((m) => ({ default: m.ValutaTool })),
+);
+const VejrTool = lazyPlain(() =>
+  import("./vejr/VejrTool").then((m) => ({ default: m.VejrTool })),
+);
+const IndkobTool = lazyPlain(() =>
+  import("./lists/LocalListTool").then((m) => ({ default: m.IndkobTool })),
+);
+const TodoTool = lazyPlain(() =>
+  import("./lists/LocalListTool").then((m) => ({ default: m.TodoTool })),
+);
+const NoterTool = lazyPlain(() =>
+  import("./lists/LocalListTool").then((m) => ({ default: m.NoterTool })),
+);
+const QrScanTool = lazyPlain(() =>
+  import("./qrscan/QrScanTool").then((m) => ({ default: m.QrScanTool })),
+);
+const PaamindelserTool = lazyPlain(() =>
+  import("./paamindelser/PaamindelserTool").then((m) => ({
+    default: m.PaamindelserTool,
+  })),
+);
 const PaletteTool = lazyPrefill(() =>
   import("./palette/PaletteTool").then((m) => ({ default: m.PaletteTool })),
 );
@@ -755,6 +778,20 @@ export function BuiltinToolView({
       return <DatoTool prefill={prefill} />;
     case "barsel":
       return <BarselTool prefill={prefill} />;
+    case "valuta":
+      return <ValutaTool />;
+    case "vejr":
+      return <VejrTool />;
+    case "indkob":
+      return <IndkobTool />;
+    case "todo":
+      return <TodoTool />;
+    case "noter":
+      return <NoterTool />;
+    case "qrscan":
+      return <QrScanTool />;
+    case "paamindelser":
+      return <PaamindelserTool />;
     case "qr":
     case "wifiqr":
       return (
@@ -795,7 +832,6 @@ export function BuiltinToolView({
       return <EncodeTool prefill={prefill} />;
     case "lan":
     case "loanextra":
-    case "mortgage":
       return (
         <LanSuiteTool
           prefill={prefill}
@@ -1092,7 +1128,7 @@ export function BuiltinToolView({
     case "isbn":
       return <IsbnTool prefill={prefill} />;
     case "budget":
-      return <BudgetTool prefill={prefill} />;
+      return <BudgetTool />;
     case "fliser":
       return <FliserTool prefill={prefill} />;
     case "modstand":

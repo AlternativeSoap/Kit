@@ -42,6 +42,7 @@ export function AnswerRow({
       >
         <button
           type="button"
+          id="kit-suggest-item-0"
           role="option"
           aria-selected={active}
           className="flex w-full flex-col items-stretch gap-3 text-left sm:flex-row sm:items-start sm:gap-4"

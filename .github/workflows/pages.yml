@@ -32,6 +32,15 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests and search checks
+        run: npm test
+
+      - name: Smoke local build
+        run: npm run build
+
       - name: Build static site
         env:
           GITHUB_PAGES: "true"

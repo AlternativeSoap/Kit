@@ -18,7 +18,8 @@ export const da: Dictionary = {
     pinned: "Fastgjort",
     pin: "Fastgør",
     unpin: "Fjern fastgørelse",
-    pinHoldHint: "Hold inde i 3 sekunder for at fastgøre",
+    pinHoldHint: "Hold kort inde, eller tryk stjernen, for at fastgøre",
+    pinLimit: "Du kan højst have 16 favoritter. Fjern en for at tilføje en ny.",
     related: "Relateret",
     suggestions: "Forslag",
     toolsGroup: "Værktøjer",
@@ -33,6 +34,7 @@ export const da: Dictionary = {
     tryThisHint: "Tryk et værktøj, eller skriv i søgefeltet.",
     tryAnswer: "Få svar med det samme",
     tryAnswerHint: "Tryk et eksempel. Svaret vises under søgefeltet.",
+    keyboardHint: "Piletaster flytter. Enter åbner. Esc rydder.",
   },
   intent: {
     calculateVat: "Beregn moms.",
@@ -45,14 +47,22 @@ export const da: Dictionary = {
     generatePassword: "Generér et kodeord.",
     generateRandom: "Generér et tilfældigt tal.",
     calculateMath: "Beregn et regnestykke.",
-    liveCurrency: "Åbn officielle valutakurser.",
-    liveWeather: "Åbn den officielle vejrtjeneste.",
+    liveCurrency: "Åbn live valutakurser.",
+    liveWeather: "Åbn vejropslaget.",
     recognizeUrl: "Genkendte en webadresse.",
     recognizeColor: "Genkendte en farve.",
     recognizeJson: "Genkendte JSON.",
     recognizeTimestamp: "Genkendte et Unix-tidsstempel.",
     recognizeUuid: "Genkendte et UUID.",
     recognizeEmail: "Genkendte en e-mailadresse.",
+    calculateMileage: "Beregn kilometerpenge.",
+    calculateFuel: "Beregn brændstofudgift.",
+    calculateLoan: "Beregn lån.",
+    estimateHolidayPay: "Anslå feriepenge.",
+    estimatePregnancy: "Beregn terminsdato.",
+    calculateMargin: "Beregn avance.",
+    recognizeJwt: "Genkendte et JWT.",
+    recognizeCidr: "Genkendte et CIDR-netværk.",
     filterKit: "Vis kun Kit-værktøjer.",
     filterWeb: "Vis kun eksterne sites.",
     constraintFree: "gratis",
@@ -107,11 +117,13 @@ export const da: Dictionary = {
     emptyRecent: "Ingen senest set værktøjer endnu.",
     pinsTitle: "Favoritter",
     pinsHelp:
-      "Favoritter vises øverst når søgefeltet er tomt. På computer: tryk stjernen i søgeresultaterne. På telefon: hold inde på et resultat i 3 sekunder. Tryk stjernen igen for at fjerne.",
+      "Favoritter vises øverst når søgefeltet er tomt. Tryk stjernen på et resultat for at fastgøre eller fjerne det. På telefon kan du også holde kort inde på et resultat.",
     pinTool: "Tilføj favorit",
     shortcutsTitle: "Genveje",
     shortcutsHelp:
       "Skriv et kort alias i søgningen for at åbne et værktøj. Eksempel: pw til Passwordgenerator.",
+    shortcutsPhoneHelp:
+      "På telefon skriver du aliaset i søgefeltet på forsiden. Kit åbner værktøjet, når aliaset matcher.",
     alias: "Alias",
     tool: "Værktøj",
     addShortcut: "Tilføj genvej",
@@ -121,9 +133,23 @@ export const da: Dictionary = {
     invalidAlias: "Brug 1 til 32 tegn til aliaset.",
     clearTitle: "Ryd personlige data",
     clearHelp:
-      "Fjerner genveje, fastgørelser, seneste værktøjer og lokal brugsdata på denne enhed.",
+      "Fjerner genveje, favoritter, seneste værktøjer, sprog, tema, install-valg og lokal brugsdata på denne enhed.",
     clearAction: "Ryd Kit-data",
     cleared: "Personlige data er ryddet.",
+    clearCounts: "Denne enhed har lige nu {pins}, {shortcuts} og {recent}.",
+    pinCountOne: "1 favorit",
+    pinCountMany: "{n} favoritter",
+    shortcutCountOne: "1 genvej",
+    shortcutCountMany: "{n} genveje",
+    recentCountOne: "1 senest set værktøj",
+    recentCountMany: "{n} senest sete værktøjer",
+    exportAction: "Eksportér lokale data",
+    importAction: "Importér lokale data",
+    importFailed: "Filen kunne ikke importeres. Vælg en Kit-eksportfil.",
+    importDone: "Lokale data blev importeret.",
+    showInstallAgain: "Vis install-prompt igen",
+    resetLanguage: "Nulstil sprog",
+    resetTheme: "Nulstil tema",
     emptyPins: "Ingen favoritter endnu. Fastgør et værktøj fra søgningen.",
     emptyShortcuts: "Ingen genveje endnu.",
     movePinUp: "Flyt op",
@@ -169,12 +195,12 @@ export const da: Dictionary = {
     unitsCount: "Enheder",
     availableTime: "Tilgængelig tid",
     randomCaption: "Tilfældigt heltal fra {min} til {max}",
-    liveCurrencyTitle: "Live kurser beregnes ikke her",
+    liveCurrencyTitle: "Åbn live valutakurser",
     liveCurrencyCaption:
-      "Kit opfinder ikke valutakurser. Åbn Nationalbanken for officielle tal.",
-    liveWeatherTitle: "Live vejr beregnes ikke her",
+      "Kit kan hente aktuelle ECB-kurser i valutaværktøjet. Bekræft officielle tal hos Nationalbanken, når det er nødvendigt.",
+    liveWeatherTitle: "Åbn vejropslaget",
     liveWeatherCaption:
-      "Kit opfinder ikke vejrudsigter. Åbn DMI for den officielle danske vejrudsigt.",
+      "Kit kan vise aktuel temperatur og vind. Tjek DMI for officielle danske varsler.",
     open: "Åbn",
     openWithValues: "Åbn med værdier",
     urlHref: "URL",
@@ -220,6 +246,12 @@ export const da: Dictionary = {
       hverdag: "Hverdag",
       beregn: "Beregn",
       sundhed: "Sundhed",
+      penge: "Penge",
+      tekst: "Tekst",
+      billede: "Billede og PDF",
+      danmark: "Danmark",
+      arbejdsmiljo: "Arbejdsmiljø",
+      kode: "Kode",
     },
     open: "Åbn bibliotek",
     openHint: "Se Kit-værktøjer og andre sites",
@@ -231,6 +263,10 @@ export const da: Dictionary = {
     title: "Siden findes ikke",
     body: "Værktøjet eller siden kunne ikke findes.",
     back: "Tilbage til søgning",
+  },
+  offline: {
+    title: "Du er offline",
+    body: "Kit kan stadig søge i værktøjer, der allerede er indlæst på denne enhed.",
   },
   external: {
     opensElsewhere:
@@ -387,6 +423,34 @@ export const da: Dictionary = {
       name: "QR-kodegenerator",
       description:
         "Lav QR-koder til link, Wi‑Fi, kontakt, e-mail, SMS, sted og kalender. Farver, logo, PNG og SVG.",
+    },
+    valuta: {
+      name: "Live valutakurser",
+      description: "Omregn beløb med aktuelle ECB-kurser, der hentes i browseren.",
+    },
+    vejr: {
+      name: "Vejret nu",
+      description: "Slå aktuel temperatur og vind op for en by.",
+    },
+    indkob: {
+      name: "Indkøbsliste",
+      description: "Hold en indkøbsliste på denne enhed, og kryds varer af undervejs.",
+    },
+    todo: {
+      name: "Huskeliste",
+      description: "Hold en huskeliste, der bliver på denne enhed efter genstart.",
+    },
+    noter: {
+      name: "Hurtige noter",
+      description: "Gem korte noter på denne enhed, og søg i dem senere.",
+    },
+    qrscan: {
+      name: "QR-scanner",
+      description: "Scan en QR-kode med kameraet, og kopiér teksten.",
+    },
+    paamindelser: {
+      name: "Påmindelser",
+      description: "Gem påmindelser på denne enhed, og få et browservarsel mens Kit er åben.",
     },
     json: {
       name: "JSON-formatering",
@@ -585,7 +649,8 @@ export const da: Dictionary = {
     },
     "mortgage": {
       name: "Boliglån ydelse",
-      description: "Estimeret fast månedlig ydelse på et boliglån.",
+      description:
+        "Anslå en dansk boliglånsydelse med rente, bidragssats, løbetid og valgfri afdragsfrihed.",
     },
     "calorie": {
       name: "Kalorie / TDEE-estimat",
@@ -618,7 +683,7 @@ export const da: Dictionary = {
     "csvjson": {
       name: "CSV ↔ JSON",
       description:
-        "Konvertér simpel CSV til JSON eller JSON-arrays til CSV. CSV-output åbner direkte i Excel.",
+        "Åbner CSV- og Excel-værktøjet, så du kan konvertere mellem CSV og JSON.",
     },
     "lorem": {
       name: "Lorem ipsum",
@@ -877,8 +942,8 @@ export const da: Dictionary = {
       description: "Sammenlign leje og køb over op til 30 år med lån, udgifter og friværdi-scenarier.",
     },
     klima: {
-      name: "Klimaregnskab",
-      description: "Estimer et personligt CO₂e-aftryk fra transport, mad og bolig med synlige antagelser.",
+      name: "CO2-aftryk",
+      description: "Estimer et personligt CO₂e-aftryk fra transport, mad og bolig. Dette er ikke en vejrudsigt.",
     },
     postnr: {
       name: "Postnumre",
@@ -1088,7 +1153,8 @@ export const da: Dictionary = {
     },
     "invoicesplit": {
       name: "Del regning",
-      description: "Del et beløb ligeligt mellem antal personer.",
+      description:
+        "Åbner drikkepengeværktøjet, så du kan dele en regning mellem flere personer.",
     },
     "pomodoro": {
       name: "Pomodoro-timer",
@@ -1108,7 +1174,8 @@ export const da: Dictionary = {
     },
     "datasize": {
       name: "Datasize-omregner",
-      description: "Omregn mellem B, KB, MB, GB og TB (1024-baseret).",
+      description:
+        "Åbner enhedsværktøjet med datastørrelser. Omregn mellem B, KB, MB, GB og TB.",
     },
     "dpi": {
       name: "DPI / printstørrelse",
@@ -1160,7 +1227,8 @@ export const da: Dictionary = {
     },
     "tippercent": {
       name: "Hvor mange procent er tip?",
-      description: "Find hvilken tipprocent et tipbeløb er af regningen.",
+      description:
+        "Åbner drikkepengeværktøjet, så du kan se tippets procent af regningen.",
     },
     "screenres": {
       name: "Skærmopløsning",
@@ -1773,7 +1841,7 @@ export const da: Dictionary = {
     hourlyNet: "Timeløn netto",
     effectiveTax: "Effektiv skat (AM + A-skat)",
     disclaimer:
-      "Skøn med AM-bidrag og trækprocent ({ruleset}{precision}). Egen pension tæller ikke med i den effektive skat. Det er ikke Skattestyrelsens beregning og ikke skatterådgivning.",
+      "Skøn med AM-bidrag og trækprocent ({ruleset}{precision}). Årstallet i regelsættet er Kits tabelår. Egen pension, fradrag, befordring og kommunale særregler tæller ikke med. Det er ikke Skattestyrelsens beregning og ikke skatterådgivning. Bekræft tal på skat.dk.",
     empty: "Udfyld brutto og trækprocent for at se et skøn.",
   },
   loadingMeter: {
@@ -2293,7 +2361,7 @@ export const da: Dictionary = {
       "Timepris for el i Danmark, plus links til aktuelle 95- og dieselpriser. Elprisen er day-ahead spot før nettarif, afgifter og din leverandørs tillæg.",
     liveElectricTitle: "El (spot)",
     liveElectricHint:
-      "Timegennemsnit af 15-minutters day-ahead priser. Brug dem til at se, hvornår strømmen er billigere.",
+      "Timegennemsnit af 15-minutters day-ahead priser for i dag og i morgen, når de er offentliggjort. Kit gemmer ikke en længere el- eller gashistorik. Brug dem til at se, hvornår strømmen er billigere.",
     liveAreaLabel: "Prisområde",
     liveAreaWest: "DK1 Vest",
     liveAreaEast: "DK2 Øst",
@@ -2306,7 +2374,7 @@ export const da: Dictionary = {
     livePastEmpty: "Ingen tidligere timer i dette udsnit.",
     liveUpcoming: "Kommende timer",
     liveUpcomingEmpty: "Ingen kommende timer er offentliggjort endnu.",
-    liveSource: "Kilde: Energi Data Service (DayAheadPrices).",
+    liveSource: "Kilde: Energi Data Service (DayAheadPrices). Priserne gælder den hentede dag, ikke en fast tarif.",
     liveFuelTitle: "95 og diesel",
     liveFuelBody:
       "Pumpepriser for 95 og diesel varierer per station og findes ikke som et gratis timefeed. Se en prisoversigt for det, du betaler nu.",

@@ -114,7 +114,7 @@ function buildMedianCutPalette(
     return [Math.round(r / n), Math.round(g / n), Math.round(b / n)];
   }
 
-  let boxes: Box[] = [bounds(samples)];
+  const boxes: Box[] = [bounds(samples)];
   while (boxes.length < maxColors) {
     let bestIdx = -1;
     let bestScore = -1;

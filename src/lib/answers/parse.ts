@@ -317,6 +317,12 @@ function parseVat(query: string, locale: Locale): AnswerSpec | null {
   let rateRaw: string | undefined;
   let mode: MomsMode = "add";
 
+  const asked = query.replace(
+    /^(?:hvad er|what is|beregn|calculate)\s+/i,
+    "",
+  );
+  query = asked;
+
   const rateFirst = VAT_RATE_FIRST.exec(query);
   if (rateFirst) {
     rateRaw = rateFirst[1];
@@ -639,6 +645,9 @@ function parsePercent(query: string, locale: Locale): AnswerSpec | null {
   const of = PERCENT_OF.exec(query);
   if (of) return build("of", of[1]!, of[2]!);
 
+  const bare = new RegExp(`^${N}\\s*${PERCENT}$`).exec(query);
+  if (bare) return build("of", bare[1]!, "100");
+
   for (let i = 0; i < PERCENT_DISCOUNT.length; i++) {
     const match = PERCENT_DISCOUNT[i]!.exec(query);
     if (!match) continue;
@@ -863,7 +872,11 @@ const UNIT_QUERY = new RegExp(`^${SIGNED} ?(.+)$`);
 const UNIT_CONNECTORS = [" to ", " in ", " into ", " as ", " til ", " i ", " = ", " -> "];
 
 function parseUnits(query: string, locale: Locale): AnswerSpec | null {
-  const match = UNIT_QUERY.exec(query);
+  const stripped = query.replace(
+    /^(?:konverter|convert|omregn|omregning)\s+/i,
+    "",
+  );
+  const match = UNIT_QUERY.exec(stripped);
   if (!match) return null;
 
   const value = signedNumber(match[1]!, locale);
@@ -1192,21 +1205,20 @@ function parseLiveData(query: string): AnswerSpec | null {
     return {
       kind: "liveData",
       topic: "currency",
-      toolId: "valutakurser",
-      slug: "valutakurser",
+      toolId: "valuta",
+      slug: "valuta",
     };
   }
 
   if (
-    /^(?:vejr|weather|vejrudsigt|forecast)(?: (?:today|tomorrow|i dag|i morgen|in copenhagen|i københavn|i kobenhavn|in denmark|i danmark))?$/.test(
-      query,
-    )
+    /(?:^|\s)(?:vejr|weather|vejrudsigt|forecast)(?:\s|$)/.test(query) &&
+    !/\d/.test(query)
   ) {
     return {
       kind: "liveData",
       topic: "weather",
-      toolId: "dmi",
-      slug: "dmi",
+      toolId: "vejr",
+      slug: "vejr",
     };
   }
 

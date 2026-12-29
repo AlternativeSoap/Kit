@@ -10,10 +10,13 @@ import { getToolCopy } from "@/i18n/tools";
 import {
   clearPersonalData,
   excludeTool,
+  exportPersonalData,
   getExcludedIds,
   getPinnedSlugs,
   getShortcuts,
+  importPersonalData,
   movePin,
+  personalDataSummary,
   removeShortcut,
   restoreExcluded,
   setShortcut,
@@ -21,6 +24,9 @@ import {
   togglePin,
   type Shortcut,
 } from "@/lib/personal";
+import { clearInstallPromptDismiss } from "@/lib/installPrompt";
+import { clearStoredLocale, detectBrowserLocale } from "@/i18n/detect";
+import { useLanguage } from "@/i18n/LanguageProvider";
 import {
   clearRecentSlugs,
   getStoredRecentSlugs,
@@ -31,6 +37,7 @@ import {
 import {
   THEME_EVENT,
   getStoredTheme,
+  resetThemePreference,
   setThemePreference,
   type ThemePreference,
 } from "@/lib/theme";
@@ -38,6 +45,7 @@ import { getToolBySlug, kitTools, tools } from "@/tools/registry";
 
 export function SettingsForm() {
   const dictionary = useDictionary();
+  const { setLocale } = useLanguage();
   const t = dictionary.personal;
   const [shortcuts, setShortcuts] = useState<Shortcut[]>([]);
   const [pins, setPins] = useState<string[]>([]);
@@ -49,6 +57,8 @@ export function SettingsForm() {
   const [toolId, setToolId] = useState("moms");
   const [error, setError] = useState("");
   const [cleared, setCleared] = useState(false);
+  const [importNote, setImportNote] = useState("");
+  const [summary, setSummary] = useState({ shortcuts: 0, pins: 0, recent: 0 });
   const [theme, setTheme] = useState<ThemePreference>("system");
 
   const refresh = () => {
@@ -57,6 +67,7 @@ export function SettingsForm() {
     setExcluded(getExcludedIds());
     setRecentSlugs(getStoredRecentSlugs());
     setRecentOn(isRecentEnabled());
+    setSummary(personalDataSummary());
   };
 
   useEffect(() => {
@@ -433,6 +444,7 @@ export function SettingsForm() {
       <section className="mt-10 space-y-3 border-t border-border pt-8">
         <h2 className="text-sm font-medium">{t.shortcutsTitle}</h2>
         <p className="text-xs text-muted sm:text-sm">{t.shortcutsHelp}</p>
+        <p className="text-xs text-muted sm:hidden">{t.shortcutsPhoneHelp}</p>
         {shortcuts.length === 0 ? (
           <p className="text-sm text-muted">{t.emptyShortcuts}</p>
         ) : (
@@ -476,9 +488,11 @@ export function SettingsForm() {
                 setError("");
                 setCleared(false);
               }}
-              className={fieldClass}
+              className={`${fieldClass} min-h-12 text-base`}
               maxLength={32}
               placeholder="pw"
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? "kit-shortcut-error" : undefined}
             />
           </label>
           <label className="block">
@@ -501,7 +515,11 @@ export function SettingsForm() {
             </select>
           </label>
         </div>
-        {error ? <p className="text-sm text-foreground">{error}</p> : null}
+        {error ? (
+          <p id="kit-shortcut-error" className="text-sm text-foreground" role="alert">
+            {error}
+          </p>
+        ) : null}
         <button
           type="button"
           onClick={add}
@@ -512,8 +530,103 @@ export function SettingsForm() {
       </section>
 
       <section className="mt-10 space-y-3 border-t border-border pt-8">
+        <h2 className="text-sm font-medium">{t.resetLanguage}</h2>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <button
+            type="button"
+            className="kit-touch-target inline-flex items-center justify-center rounded-[10px] border border-border px-3 py-2.5 text-sm font-medium hover:bg-accent-soft"
+            onClick={() => {
+              clearStoredLocale();
+              setLocale(detectBrowserLocale());
+            }}
+          >
+            {t.resetLanguage}
+          </button>
+          <button
+            type="button"
+            className="kit-touch-target inline-flex items-center justify-center rounded-[10px] border border-border px-3 py-2.5 text-sm font-medium hover:bg-accent-soft"
+            onClick={() => {
+              resetThemePreference();
+              setTheme("system");
+            }}
+          >
+            {t.resetTheme}
+          </button>
+          <button
+            type="button"
+            className="kit-touch-target inline-flex items-center justify-center rounded-[10px] border border-border px-3 py-2.5 text-sm font-medium hover:bg-accent-soft"
+            onClick={() => clearInstallPromptDismiss()}
+          >
+            {t.showInstallAgain}
+          </button>
+        </div>
+      </section>
+
+      <section className="mt-10 space-y-3 border-t border-border pt-8">
         <h2 className="text-sm font-medium">{t.clearTitle}</h2>
         <p className="text-xs text-muted sm:text-sm">{t.clearHelp}</p>
+        <p className="text-sm text-foreground">
+          {t.clearCounts
+            .replace(
+              "{pins}",
+              (summary.pins === 1 ? t.pinCountOne : t.pinCountMany).replace(
+                "{n}",
+                String(summary.pins),
+              ),
+            )
+            .replace(
+              "{shortcuts}",
+              (summary.shortcuts === 1
+                ? t.shortcutCountOne
+                : t.shortcutCountMany
+              ).replace("{n}", String(summary.shortcuts)),
+            )
+            .replace(
+              "{recent}",
+              (summary.recent === 1 ? t.recentCountOne : t.recentCountMany).replace(
+                "{n}",
+                String(summary.recent),
+              ),
+            )}
+        </p>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <button
+            type="button"
+            className="kit-touch-target inline-flex items-center justify-center rounded-[10px] border border-border px-3 py-2.5 text-sm font-medium hover:bg-accent-soft"
+            onClick={() => {
+              const blob = new Blob([exportPersonalData()], {
+                type: "application/json",
+              });
+              const url = URL.createObjectURL(blob);
+              const link = document.createElement("a");
+              link.href = url;
+              link.download = "kit-local-data.json";
+              link.click();
+              URL.revokeObjectURL(url);
+            }}
+          >
+            {t.exportAction}
+          </button>
+          <label className="kit-touch-target inline-flex cursor-pointer items-center justify-center rounded-[10px] border border-border px-3 py-2.5 text-sm font-medium hover:bg-accent-soft">
+            {t.importAction}
+            <input
+              type="file"
+              accept="application/json,.json"
+              className="sr-only"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (!file) return;
+                void file.text().then((text) => {
+                  const ok = importPersonalData(text);
+                  setImportNote(ok ? t.importDone : t.importFailed);
+                  refresh();
+                });
+              }}
+            />
+          </label>
+        </div>
+        {importNote ? <p className="text-sm text-foreground">{importNote}</p> : null}
         <button
           type="button"
           onClick={clearAll}

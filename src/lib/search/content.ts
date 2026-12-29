@@ -97,7 +97,8 @@ function unHits(query: string): ContentHit[] {
   if (bare?.[1] && !POST_HINT.test(q)) {
     const id = formatUn(bare[1]);
     const row = getUn(id);
-    if (row) push(unHitFromRow(row, 940));
+    // Keep a lower score than Danish postcodes so both can appear together.
+    if (row) push(unHitFromRow(row, 880));
     return out;
   }
 
@@ -140,20 +141,53 @@ function postnrHits(query: string): ContentHit[] {
   const code = bare ?? codeFromHint;
 
   if (code) {
-    if (bare && getUn(code) && !hinted) return [];
-    const rows = searchPostnr(DK_COUNTRY, code, 5);
-    for (const row of rows) {
-      const exact = row.nr.replace(/\s+/g, "") === code;
-      out.push(postnrHit(row, exact ? 960 : 820, row.nr));
+    const countries: CountryId[] = ["DK", "NO", "SE", "FI", "IS", "DE", "FO", "GL"];
+    for (const country of countries) {
+      const rows = searchPostnr(country, code, country === "DK" ? 5 : 3);
+      for (const row of rows) {
+        const exact = row.nr.replace(/\s+/g, "") === code;
+        const hit = postnrHit(row, exact ? 960 : 820, row.nr);
+        if (country !== "DK") {
+          hit.subtitleDa = row.region
+            ? `${row.region} · ${country}`
+            : country;
+          hit.subtitleEn = row.region
+            ? `${row.region} · ${country}`
+            : country;
+          hit.href = toolHref("postnr", {
+            nr: row.nr,
+            q: row.nr,
+            country,
+          });
+          hit.id = `postnr:${country}:${row.id}`;
+        }
+        out.push(hit);
+      }
+      if (out.length >= 5) break;
     }
-    return out;
+    return out.slice(0, 5);
   }
 
   // City / place names: require 4+ chars so short tokens like "sin" stay elsewhere.
   if (/^\d+$/.test(q) || q.length < 4) return out;
 
-  for (const row of searchPostnr(DK_COUNTRY, q, 4)) {
-    out.push(postnrHit(row, 760, row.name));
+  const countries: CountryId[] = ["DK", "NO", "SE", "FI", "IS", "DE", "FO", "GL"];
+  for (const country of countries) {
+    for (const row of searchPostnr(country, q, 3)) {
+      const hit = postnrHit(row, country === "DK" ? 760 : 700, row.name);
+      if (country !== "DK") {
+        hit.subtitleDa = row.region ? `${row.region} · ${country}` : country;
+        hit.subtitleEn = row.region ? `${row.region} · ${country}` : country;
+        hit.href = toolHref("postnr", {
+          nr: row.nr,
+          q: row.name,
+          country,
+        });
+        hit.id = `postnr:${country}:${row.id}`;
+      }
+      out.push(hit);
+      if (out.length >= 4) return out;
+    }
   }
   return out;
 }
@@ -273,7 +307,29 @@ function countryHits(query: string): ContentHit[] {
   // ISO ids are 2 letters; names need at least 4 to avoid "sin" → Singapore.
   if (q.length < 2) return [];
   if (q.length === 2 && !/^[a-z]{2}$/i.test(q)) return [];
-  if (q.length === 3) return [];
+
+  const aliases: Record<string, string> = {
+    usa: "us",
+    uk: "gb",
+    uae: "ae",
+    gbr: "gb",
+    deu: "de",
+    ger: "de",
+    den: "dk",
+    dnk: "dk",
+    fra: "fr",
+    nor: "no",
+    swe: "se",
+    fin: "fi",
+    ned: "nl",
+  };
+  const aliasId = aliases[q.toLowerCase()];
+  if (aliasId) {
+    const row = searchCountries(aliasId, 1)[0];
+    return row ? [countryHit(row, 980)] : [];
+  }
+
+  if (q.length === 3 && !/^[a-z]{3}$/i.test(q)) return [];
 
   return searchCountries(q, 4).map((c, index) => {
     const lower = q.toLowerCase();
@@ -367,11 +423,7 @@ function cvrHits(query: string): ContentHit[] {
   if (!match?.[1]) return [];
   const digits = match[1];
   const hinted = /^cvr/i.test(q);
-  // Bare 8-digit only with cvr hint, or when not a plausible other code.
-  if (!hinted && q.length === 8) {
-    // Still useful: Danish CVR is exactly 8 digits.
-  }
-  return [
+  const hits: ContentHit[] = [
     {
       id: `cvrcheck:${digits}`,
       toolId: "cvrcheck",
@@ -382,9 +434,25 @@ function cvrHits(query: string): ContentHit[] {
       subtitleDa: "Tjek dansk CVR-nummer",
       subtitleEn: "Check a Danish CVR number",
       href: toolHref("cvrcheck", { cvr: digits }),
-      score: hinted ? 990 : 900,
+      score: hinted ? 990 : 860,
     },
   ];
+  if (!hinted) {
+    const grouped = `${digits.slice(0, 2)} ${digits.slice(2, 4)} ${digits.slice(4, 6)} ${digits.slice(6, 8)}`;
+    hits.push({
+      id: `phone:${digits}`,
+      toolId: "telefonnummer",
+      badgeDa: "Telefon",
+      badgeEn: "Phone",
+      titleDa: grouped,
+      titleEn: grouped,
+      subtitleDa: "Kan også være et dansk telefonnummer",
+      subtitleEn: "May also be a Danish phone number",
+      href: toolHref("telefonnummer", { digits }),
+      score: 840,
+    });
+  }
+  return hits;
 }
 
 /**

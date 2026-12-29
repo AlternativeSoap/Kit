@@ -24,8 +24,14 @@ describe("literal parsers", () => {
     expect(parseJson("{bad")?.valid).toBe(false);
   });
 
+  it("reads a bare percent as a share of 100", () => {
+    const result = parseAnswer("25%", "en", new Date());
+    expect(result?.kind).toBe("percent");
+  });
+
   it("parses unix timestamps", () => {
-    expect(parseTimestamp("1700000000")?.unit).toBe("s");
+    expect(parseTimestamp("1700000000")).toBeNull();
+    expect(parseTimestamp("unix 1700000000")?.unit).toBe("s");
     expect(parseTimestamp("unix 1700000000000")?.unit).toBe("ms");
   });
 

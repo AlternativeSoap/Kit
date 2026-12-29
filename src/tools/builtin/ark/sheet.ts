@@ -385,7 +385,7 @@ function evalExpr(ctx: EvalCtx, expr: string): number {
   }
   try {
     // Safe-ish: only digits and arithmetic after ref substitution.
-    // eslint-disable-next-line no-new-func
+     
     const result = Function(`"use strict"; return (${withNumbers});`)();
     return typeof result === "number" && Number.isFinite(result) ? result : NaN;
   } catch {
